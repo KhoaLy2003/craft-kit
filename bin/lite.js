@@ -30,7 +30,10 @@ function workflowBlock (rel, audit) {
   ]
   if (audit) {
     lines.push(
-      'End every reply with one last line `[audit] step=<1-6> gate=<none|soft|hard> kind=<one word>` (for example `[audit] step=2 gate=none kind=implement`). A hook records it.'
+      'End every reply with one last line `[audit] step=<0-6> gate=<none|soft|hard> kind=<kind>` (for example `[audit] step=4 gate=none kind=build`). A hook records it.',
+      '- `step`: 1-6 only for work inside that workflow step; `0` for anything else (review, status question, tweak, bug fix, writing).',
+      '- `kind`, exactly one of: clarify, brief, spec, plan, build, fix, review, verify, docs, ship, status, answer.',
+      '- `gate=hard` only on the reply that asks the user for approval; `none` otherwise.'
     )
   }
   lines.push(BLOCK_END)

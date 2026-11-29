@@ -40,6 +40,14 @@ function splitTag (text) {
   return { body: lines.slice(0, -1).join('\n').trim(), tag: m[1].trim() || '(missing)' }
 }
 
+const KINDS = ['clarify', 'brief', 'spec', 'plan', 'build', 'fix', 'review', 'verify', 'docs', 'ship', 'status', 'answer']
+
+// True when a tag is `step=<0-6> gate=<none|soft|hard> kind=<allowed kind>` and nothing else.
+function validTag (tag) {
+  const m = /^step=([0-6]) gate=(none|soft|hard) kind=([a-z]+)$/.exec(tag.trim())
+  return !!m && KINDS.includes(m[3])
+}
+
 // Last assistant message with text in a Claude Code transcript (JSON lines).
 function lastAssistantText (transcriptPath) {
   let raw
@@ -120,7 +128,8 @@ function write (mode, payload, file, sid, root) {
     if (!doc) return
     const turns = userTurns(doc)
     const missing = (doc.match(/^\*\*Tag:\*\* \(missing\)$/gm) || []).length
-    add = `## Session end · ${timeOf(now)}\nTurns: ${turns} · Missing tags: ${missing}\n`
+    const offList = (doc.match(/^\*\*Tag:\*\* (?!\(missing\)$).*$/gm) || []).filter(l => !validTag(l.slice(8))).length
+    add = `## Session end · ${timeOf(now)}\nTurns: ${turns} · Missing tags: ${missing} · Off-list tags: ${offList}\n`
   } else {
     return
   }
