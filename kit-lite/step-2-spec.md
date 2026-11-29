@@ -17,7 +17,7 @@ The spec is the contract Steps 4 and 5 are checked against. It says what each fe
 
 ## Amend an approved spec
 
-Problems found at Steps 4 or 5 come back here. The approved spec is never edited silently:
+Problems found at Steps 4 or 5 come back here. Small changes that touch no criterion (copy, polish, docs) skip this and go through Tweak in `START.md` → Detect. The approved spec is never edited silently:
 1. Set the spec's Status to `draft` and NOTES Status to `Step 2 Spec — amendment`.
 2. Change the criterion and keep its ID, with `(amended YYYY-MM-DD: <what changed>)` in the text. A new criterion takes the next free number in its feature. A removed criterion stays in the table with Status `removed`, so an ID is never reused.
 3. Add one line under `## Amendments` in the spec: `- YYYY-MM-DD F1-AC2: <change>, approved by the user`.

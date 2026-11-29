@@ -11,6 +11,9 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync
 import { tmpdir } from 'node:os'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createRequire } from 'node:module'
+
+const { workflowBlock } = createRequire(import.meta.url)('../bin/lite.js')
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const CLI  = join(ROOT, 'bin', 'cli.js')
@@ -93,6 +96,32 @@ describe('install --lite', () => {
       assert.match(body, new RegExp(`^# Step ${m[1]} — ${m[2]}$`, 'm'))
       assert.match(body, /^- \*\*Gate\*\*: `hard`/m)
     })
+  })
+
+  test('Detect routes existing code to adopt.md, which ends in a complete project', () => {
+    const start = readFileSync(join(LITE, 'START.md'), 'utf8')
+    assert.match(start, /\*\*Existing code\.\*\*[^\n]*`kit-lite\/adopt\.md`/)
+    const body = readFileSync(join(LITE, 'adopt.md'), 'utf8')
+    assert.match(body, /^- \*\*Gate\*\*: `hard`/m)
+    for (const s of ['docs/BRIEF.md', 'docs/NOTES.md', 'Status `complete`']) assert.ok(body.includes(s), `adopt.md lacks ${s}`)
+  })
+
+  test('START.md has a Tweak path, an Upgrade section, a language rule and a feature-ID rule', () => {
+    const start = readFileSync(join(LITE, 'START.md'), 'utf8')
+    assert.match(start, /- Tweak:[^\n]*`## Amendments`/)
+    assert.match(start, /^## Upgrade$/m)
+    for (const s of ['.craft-kit-version', '--lite --force']) assert.ok(start.includes(s), `START.md lacks ${s}`)
+    assert.match(start, /`Reply language` line in `docs\/BRIEF\.md`/)
+    assert.match(start, /11\. \*\*Feature IDs and merging docs\.\*\*/)
+    assert.match(readFileSync(join(LITE, 'templates', 'BRIEF.md'), 'utf8'), /\*\*Reply language:\*\*/)
+  })
+
+  test('step 6 syncs with the base branch before the landing checks', () => {
+    const body = readFileSync(join(LITE, 'step-6-ship.md'), 'utf8')
+    const at = re => { const m = body.match(re); assert.ok(m, `step-6-ship.md lacks ${re}`); return m.index }
+    assert.ok(at(/^5\. Commit `docs:/m) < at(/^6\. \*\*Sync with the base\.\*\*/m))
+    assert.ok(at(/^6\. \*\*Sync with the base\.\*\*/m) < at(/^7\. Check the landing state/m))
+    assert.ok(at(/^7\. Check the landing state/m) < at(/^8\. \*\*Gate\.\*\*/m))
   })
 
   test('every template a step names exists', () => {
@@ -367,7 +396,26 @@ describe('audit recorder', () => {
     record(dir, 'prompt', { prompt: 'b' })
     record(dir, 'stop', { last_assistant_message: 'y\n[audit] step=1 gate=hard kind=q' })
     record(dir, 'end', {})
-    assert.match(auditDoc(dir), /## Session end · \d\d:\d\d:\d\d\nTurns: 2 · Missing tags: 1\n$/)
+    assert.match(auditDoc(dir), /## Session end · \d\d:\d\d:\d\d\nTurns: 2 · Missing tags: 1 · Off-list tags: 1\n$/)
+  })
+
+  test('session end counts off-list tags; step=0 and the listed kinds are valid', () => {
+    const dir = tempDir()
+    const tags = ['step=0 gate=none kind=review', 'step=4 gate=hard kind=build', 'step=7 gate=none kind=build', 'step=4 gate=none kind=implement']
+    tags.forEach((t, i) => {
+      record(dir, 'prompt', { prompt: 'p' + i })
+      record(dir, 'stop', { last_assistant_message: `ok\n[audit] ${t}` })
+    })
+    record(dir, 'end', {})
+    assert.match(auditDoc(dir), /Turns: 4 · Missing tags: 0 · Off-list tags: 2\n$/)
+  })
+
+  test('the workflow block defines step 0, the kind list and when gate=hard applies', () => {
+    const block = workflowBlock('kit-lite', true)
+    assert.match(block, /step=<0-6>/)
+    assert.match(block, /`0` for anything else/)
+    for (const k of ['clarify', 'brief', 'spec', 'plan', 'build', 'fix', 'review', 'verify', 'docs', 'ship', 'status', 'answer']) assert.ok(block.includes(k), `block lacks kind ${k}`)
+    assert.match(block, /gate=hard` only on the reply that asks/)
   })
 
   test('never fails or blocks on bad input', () => {

@@ -65,7 +65,8 @@ Or, without the workflow block: `Start using kit-lite/START.md.`
 
 1. **Resume.** `docs/NOTES.md` exists and its status is not `complete`. The AI says where it is resuming, reads the brief, spec, plan and notes, and continues from the **Next action** line. Nothing already answered is asked again.
 2. **Change to a finished project.** `docs/NOTES.md` is `complete`. A new feature is added to the brief and goes through Steps 2 to 6 for that feature alone; a bug is reproduced with a failing test, fixed, run, and committed.
-3. **New project.** No `docs/NOTES.md` yet: Step 1 starts (or resumes, if a draft brief exists).
+3. **Existing code.** No `docs/NOTES.md` and no brief, but the folder already has source code. The AI runs one Adopt step (`kit-lite/adopt.md`): a subagent surveys the code and confirms the install, run and test commands by running them, the AI asks only what the code cannot tell, and you approve a brief of what exists. The project then counts as finished, so your next feature goes through Steps 2 to 6 and a bug is fixed directly. Large projects (several users, a real backend, about 8 or more features) are sent to the full kit's Adopt.
+4. **New project.** No `docs/NOTES.md` yet: Step 1 starts (or resumes, if a draft brief exists).
 
 ### The six steps
 
@@ -117,8 +118,8 @@ For a learning project it helps to look back at what you asked and what the AI a
 | Hook | Records |
 |---|---|
 | `UserPromptSubmit` | Your prompt |
-| `Stop` | The AI's final reply for the turn, with a one-line tag it was asked to end with: `[audit] step=<1-6> gate=<none\|soft\|hard> kind=<one word>` |
-| `SessionEnd` | Turn count and how many replies had no tag |
+| `Stop` | The AI's final reply for the turn, with a one-line tag it was asked to end with: `[audit] step=<0-6> gate=<none\|soft\|hard> kind=<kind>`. `step=0` is work outside the six steps (review, status question, tweak, bug fix); `kind` is one of `clarify, brief, spec, plan, build, fix, review, verify, docs, ship, status, answer`; `gate=hard` only on the reply that asks for approval |
+| `SessionEnd` | Turn count, how many replies had no tag, and how many tags used a value outside the allowed set |
 
 Output goes to `docs/audit/<date>-<session>.md`, one file per session, git-ignored. Both sides are stored quoted, so pasted text or code in a prompt or reply can never look like a new record. Only the last line of a reply counts as the tag.
 

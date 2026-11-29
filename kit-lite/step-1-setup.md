@@ -27,6 +27,7 @@ Skip this section if `kit-lite/audit/` does not exist or the user installed with
    - Stack, and the commands to install, run and test it.
    - Does data persist? Where, and what is kept?
    - Look and platform, in one line (UI projects only).
+   - Reply language: the language the user writes in is the default; confirm it in one question and put it on the brief's `Reply language` line.
    - Edge cases and failure cases the user already cares about (empty input, no network, bad data).
 4. Write `docs/BRIEF.md` from the template. 3 to 8 features, in build order, each small enough for one commit. Create `docs/` if needed. Use the user's words for the goal and the features. Anything you filled in yourself goes under `## Assumptions`, each with your reason, so the user can reject it.
 5. Show the brief. It is the playback of what you understood. Ask what is wrong or missing. Apply changes, and go back to questions if a change opens a new gap. Do this until the user approves explicitly.

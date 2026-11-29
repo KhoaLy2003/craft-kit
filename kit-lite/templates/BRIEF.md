@@ -9,6 +9,7 @@
 **Users:** <who uses it, and what they do in their first five minutes>
 **Stack:** <language, framework, storage, test runner>
 **Visual:** <one line: look and platform; UI projects only, delete otherwise>
+**Reply language:** <language the AI answers in, also for subagents; English if the user has no preference>
 
 ## Commands
 
