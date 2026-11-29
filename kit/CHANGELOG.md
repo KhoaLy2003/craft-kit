@@ -7,6 +7,12 @@ Each entry notes what changed, which file(s), and what round or discussion promp
 <!-- insert new changelog below this comment -->
 ## [Unreleased]
 
+---
+
+## [0.0.62] - 2026-11-29
+
+**Summary:** Lite kit: adopt existing projects, Tweak path, upgrade steps, audit tags, language and feature-ID safety
+
 **Summary:** Lite kit: adopt existing projects, Tweak path, upgrade steps, audit tags, language and feature-ID safety · issues #100, #101, #102
 
 - **`kit-lite/adopt.md`, `START.md`** — Detect "Existing code" branch: a subagent surveys the code, asks only the gaps, writes an approved `docs/BRIEF.md` of what exists and `docs/NOTES.md` `complete`.
@@ -15,6 +21,8 @@ Each entry notes what changed, which file(s), and what round or discussion promp
 - **`kit-lite/step-6-ship.md`** (#101) — new item 6 "Sync with the base": merge the base first, keep both sides in docs, check every feature row, spec section and amendment survived.
 - **`bin/lite.js`, `kit-lite/audit/record.js`, `step-5-verify.md`** (#102) — tag is `step=<0-6>` (0 = off-workflow), fixed `kind` list, `gate=hard` only when asking approval; session end also counts `Off-list tags`.
 - **`docs-site/guides/lite-kit.md`**, **`tests/kit-lite.test.mjs`** — guide and tests updated.
+
+---
 
 ---
 
