@@ -1,6 +1,6 @@
 # Notes — <Project name>
 
-<!-- Resume state, not a log. Rewrite, do not append. Keep under about 40 lines. Delete these comments. -->
+<!-- Resume state, not a log. Sections and rules: kit-lite/START.md → Notes. Delete these comments. -->
 
 ## Status
 Step 2 Spec — not started

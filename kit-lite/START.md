@@ -55,11 +55,29 @@ Where the harness has no subagents, every subagent below becomes a new-session o
 **Subagent brief.** Self-contained: the task, exact file paths to read, the files it may write, the rules from this file that apply (done means run, tests for core logic), the reply language (rule 9), and what to return (a report of at most 15 lines). A subagent never asks the user; it returns open questions and the main session asks. After it returns, check the files it wrote, not only its report.
 
 **Checkpoint.** After the user approves a step:
-1. Update `docs/NOTES.md` (Status, Next action, decisions not yet in a file). Commit any code.
+1. Update `docs/NOTES.md` as **Notes** below says (Status, Next action, decisions not yet in a file). Commit any code.
 2. At a recommended seam, or when 3 or more steps have run in this session, or when the user says the session is long, offer one line, with your recommendation: `Step <N> done. Continue here, or open a new session? I recommend <choice> because <reason>.`
 3. If the user opens a new session, give them one line to paste: `Resume craft-kit lite: read kit-lite/START.md.` Detection above does the rest. No other handover file.
 
 At other gates, go straight on to the next step.
+
+## Notes
+
+`docs/NOTES.md` is resume state, not a log. Every update rewrites the lines in place. It has these sections and no others, each once:
+
+| Section | Holds |
+|---|---|
+| `## Status` | one line: the step and its state, or `complete` |
+| `## Next action` | the one specific thing to do next; it replaces the previous one |
+| `## Tasks` | unfinished tasks of the current plan; Step 6 removes them |
+| `## Decisions` | one line each: what a later session would otherwise re-ask, `Base:`, and only the newest `Plan:` line |
+| `## Open issues` | one line each, starting with the feature ID: not fixed, blocked, waived or unverified |
+
+- **No new section per feature, step or date.** Test counts, verify tables, review verdicts and ship runs are not written here: they live in the spec's Status column, the commits and the chat. Ideas for later go to the brief's `Later` list.
+- **Remove a line only when it is finished**: the issue is fixed (code or a run shows it), the next action is done, or the brief or spec now states the decision.
+- **Never drop while rewriting**, however old: a user override of a kit or global rule, a waiver (also record each new one under `## Decisions`), a security or privacy decision, an ID renumbering note, and any check still unverified or waived.
+- **Length** follows the content. A long file is a reason to look for finished or duplicated lines, never to cut live ones.
+- **Extra sections already in the file** (older kit versions): add none, and do not rewrite them as a side effect of a step. Say once that `/craft-kit-cleanup` can fold them in after the user reviews the changes.
 
 ## Rules
 
@@ -70,7 +88,7 @@ The user's own instructions come first. Where a rule below conflicts with an ins
 3. **Done means run.** A task is done only after its tests pass and the app (or CLI) was started and the changed path exercised. Say what you ran and saw.
 4. **Tests for core logic only**: calculations, data handling, parsing, APIs. Test first for those. No tests for layout, config or glue.
 5. **Git.** If the folder is not inside a git work tree (`git rev-parse --is-inside-work-tree` fails), run `git init` first. Work on `feature/<slug>`; one commit per feature, `feat: ...`, `fix: ...`, `chore: ...`. If the user forbids per-feature commits, commit once right after the Step 4 gate approval.
-6. **Few documents.** Only `docs/BRIEF.md`, `docs/SPEC.md`, `docs/PLAN.md` (temporary), `docs/NOTES.md`, `docs/SHIP-CHECKLIST.md` (created at Step 6) and `README.md`. Each stays short. Do not create logs, roadmaps, per-screen docs or design documents.
+6. **Few documents.** `docs/NOTES.md` follows **Notes** above: no per-feature or per-step sections. Only `docs/BRIEF.md`, `docs/SPEC.md`, `docs/PLAN.md` (temporary), `docs/NOTES.md`, `docs/SHIP-CHECKLIST.md` (created at Step 6) and `README.md`. Each stays short. Do not create logs, roadmaps, per-screen docs or design documents.
 7. **Write, then verify.** After writing a file, confirm it exists and has the expected content before saying it is written.
 8. **UI projects.** Build screens from the brief's visual line. If the `design-taste-frontend` skill is installed, use it.
 9. **Language.** Files are in English. Replies, subagent hand-backs and review reports use the `Reply language` line in `docs/BRIEF.md` (English if missing). Read it first at every start or resume and put it in every subagent brief. When the user asks for another language, write it on that line at once, so a new session does not ask again.

@@ -99,7 +99,7 @@ Confirm the original symptom is gone and nothing nearby regressed; then commit a
 - Run the affected Phase 2 E2E flow, if one exists, to catch regressions.
 - Verify UI symptoms in the running browser; non-UI (data, API, errors) with a general-purpose agent.
 - **Gate type:** soft if the agent verified the symptom itself; hard if it is UI-only or not agent-verifiable (the human confirms the symptom is gone and nothing nearby broke before committing).
-- Once verified: confirm `.env` and `.test-accounts.json` are git-ignored, then commit `fix(<scope>): <one-line description> — resolves <bug-slug>`. Push and open the PR against the base branch per `p2-07-ship.md` section 3 (pre-flight, confirmation, local-only fallback, never merge). Record status and PR link (or `local-only: not pushed`) in `docs/bug-session.md`.
+- Once verified: confirm `.env` and `.test-accounts.json` are git-ignored, then commit `fix(<scope>): <one-line description> — resolves <bug-slug>`. Push and open the PR against the base branch per `p2-07-ship.md` section 3 (pre-flight, confirmation, local-only fallback, never merge). Then replace the bug's section in `docs/bug-session.md` with its `## <bug-slug>` heading and one line: `Outcome: fixed, <PR ref | local-only: not pushed, commit <sha>>; assessment: docs/specs/bugs/<bug-slug>/assess.md.` Commit that file (`docs: record <bug-slug> outcome`) and push it to the same branch when the branch was pushed.
 - No further code changes in this step.
 
 ### Completion criteria
@@ -107,7 +107,7 @@ Confirm the original symptom is gone and nothing nearby regressed; then commit a
 - [ ] Original symptom no longer occurs; affected E2E flow (if any) passes
 - [ ] Human confirmed, if the gate was hard
 - [ ] Commit made in the format above; branch pushed; PR opened
-- [ ] `docs/bug-session.md` shows final status and PR link
+- [ ] `docs/bug-session.md` has this bug's section collapsed to its heading and `Outcome:` line, committed
 
 **Gate summary:** *"The fix is applied. Does [original symptom from assess.md] still occur, and does the surrounding behavior still work?"*
 

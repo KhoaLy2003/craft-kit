@@ -232,7 +232,14 @@ describe('kit skills', () => {
     assert.ok(existsSync(dest), 'skill copied into .claude/skills')
     assert.equal(readFileSync(dest, 'utf8'), skillSrc('report-kit-issue'))
     const list = JSON.parse(readFileSync(join(target, '.craft-kit-skills.json'), 'utf8'))
-    assert.deepEqual(list, ['.claude/skills/report-kit-issue/SKILL.md'])
+    assert.deepEqual(list, [
+      '.claude/skills/craft-kit-cleanup/SKILL.md',
+      '.claude/skills/craft-kit-cleanup/full.md',
+      '.claude/skills/craft-kit-cleanup/lite.md',
+      '.claude/skills/report-kit-issue/SKILL.md',
+    ])
+    // Cleanup moves and deletes documents, so only the user may start it.
+    assert.match(skillSrc('craft-kit-cleanup'), /^disable-model-invocation: true$/m)
   })
 
   test('skills are not copied into the kit folder and are not in the kit manifest', () => {

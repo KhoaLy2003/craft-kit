@@ -22,7 +22,7 @@
 
 If the user's instructions forbid extra agents, the main session writes the same table and findings, and NOTES records that the review was done in the main session.
 
-Fix every `GAP`, `critical` and `important` finding with a new subagent dispatch, commit `fix: ...` (or leave it for the gate commit, see Rules), and run the review again. At most 2 rounds; if findings remain, list them and ask the user: continue, accept as known, or stop. `minor` findings are not fixed: list them under `## Open issues` in `docs/NOTES.md`.
+Fix every `GAP`, `critical` and `important` finding with a new subagent dispatch, commit `fix: ...` (or leave it for the gate commit, see Rules), and run the review again. At most 2 rounds; if findings remain, list them and ask the user: continue, accept as known, or stop. `minor` findings are not fixed: list them under `## Open issues` in `docs/NOTES.md`, one line each (`START.md` → Notes).
 
 **Gate.** Show: features built, commits, review verdict (criteria covered N of N, findings fixed, minor deferred). Ask for approval to verify. Then run the checkpoint in `START.md` → Context; Build is a recommended seam for a new session.
 
@@ -31,7 +31,7 @@ Fix every `GAP`, `critical` and `important` finding with a new subagent dispatch
 ## Rules
 
 - A failing test is fixed, not deleted or skipped. If the fix needs a decision, record it in `## Decisions`.
-- If something cannot be run (missing service, no credentials), say so and list it under `## Open issues`. Never report it as passing.
+- If something cannot be run (missing service, no credentials), say so and list it under `## Open issues`, one line. Never report it as passing.
 - New idea mid-build: add it to the brief's "Later" list unless the user asks for it now. A real change to what a feature does goes back to Step 2 for approval.
 - Tests pass before the gate. Commits follow the feature boundary above. If the user forbids per-feature commits, commit once right after the gate approval, before Step 5.
 

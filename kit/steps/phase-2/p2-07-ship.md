@@ -10,7 +10,7 @@
 - **Outputs**:
   - committed branch; pushed branch and PR against the base branch (conventions rule 17; unless local-only) from `kit/templates/pr-description.md`
   - `shipped` event in `docs/backlog.json` per shipped feature; regenerated `docs/roadmap.md` table (`docs/backlog.html` is regenerated locally and git-ignored)
-  - the unit collapsed in the session log and the E2E doc, archived under `docs/archive/`; the unit's `plan.md` deleted; CI status reported to the user
+  - the unit collapsed in the session log and the E2E doc (E2E cases archived under `docs/archive/e2e/`); the unit's `plan.md` and a routine `intake.md` deleted; fixed known issues archived; CI status reported to the user
 - **Template**: `kit/templates/pr-description.md`, `kit/templates/ship-checklist.md`
 
 ## Rules
@@ -30,7 +30,7 @@ Work in this order.
 - **AGENTS.md sync.** If this cycle amended `docs/architecture.md`, or changed the install, start, build, or test commands or the folder layout, update the matching lines of the project-root `AGENTS.md`. Take commands from `docs/constitution.md` → Verification Commands, and update that table first if a command changed.
 - **Re-verify.** If code changed since the last Definition of Done run, run it again (conventions → Definition of Done step 3).
 - **Docs lint** (conventions rule 11). Fix errors; show warnings; warnings never block. For a stale warning on a doc this cycle already covered, set its `**Reviewed against:**` date instead of editing the body. A growth warning for this unit's own section is expected now; the collapse in section 4 clears it.
-- **Known issues.** Stage `docs/known-issues.md` when this cycle added rows. `scope: all` asks the user to fix or accept each `open` row (Status `accepted`) before the commit.
+- **Known issues.** `scope: all` asks the user to fix or accept each `open` row (Status `accepted`) before the commit. Move every `fixed` row to `docs/archive/known-issues.md` (same table header; create it if missing); `open` and `accepted` rows stay. A new ID is one above the highest in both files. Stage both files when this cycle added or moved rows.
 - **Product changelog.** If the project has a root `CHANGELOG.md`, add one entry under Unreleased in its format; never create one.
 - **Secrets.** Confirm `.env` and `.test-accounts.json` are git-ignored (`git ls-files .test-accounts.json` returns nothing). `docs/E2E-TESTS.md` and `docs/ENV_SETUP.md` hold names and ids only, never values.
 
@@ -57,13 +57,14 @@ Push first: the PR reference is the shipped event's evidence. Then:
 1. Append a `shipped` event (`at`, `evidence`: the PR reference, e.g. `PR #7`; `source` and `by` default to `live` and `orchestrator`) to each feature built. Under `scope: all` that is every Must feature built in this pass.
 2. Set `status: shipped` on every release that has no `pending` or `in-progress` Must feature left and at least one `shipped` feature. Should and Could features not built stay `pending`; `cancelled` features never hold a release open.
 3. Run `node kit/scripts/render-backlog.js`.
-4. **Collapse the unit (mandatory).** Set every step row of the unit to `complete` or `skipped`, then:
-   - **Session log.** Move the unit's whole section from `docs/phase-2-session.md` to `docs/archive/phase-2-session/<unit-slug>.md` (create the folder; text unchanged). In its place keep the `## <unit>` heading, the steps table with every Output cell reduced to a path, and one line: `Outcome: shipped, <PR ref>; <n> of <n> acceptance criteria PASS; <n> known issues. Archive: <path>`. A local-only ship writes `Outcome: local-only: not pushed, commit <sha>; ...`.
+4. **Collapse the unit (mandatory).**
+   - **Session log.** Replace the unit's section in `docs/phase-2-session.md` with its `## <unit>` heading and one line: `Outcome: shipped, <PR ref>; <n> of <n> acceptance criteria PASS; <n> known issues.` A local-only ship writes `Outcome: local-only: not pushed, commit <sha>; ...`. Keep any earlier `Outcome:` lines of the unit. The full section is in the commit from item 2 (a CI-failure return reads it with `git show <sha>:docs/phase-2-session.md`); no archive copy is written.
    - **E2E doc.** For each feature shipped, move its Section 3 block and its Section 8 rows to `docs/archive/e2e/<feature-slug>.md` and leave one line where the block was: `Shipped <PR ref>; <n> of <n> PASS; archived: <path>`.
    - **Plan.** Delete the unit's plan (`scope: feature`: `docs/specs/<feature-slug>/plan.md`; `scope: all`: `docs/specs/plan.md`). Its `## Architecture Impact` was merged in section 1, so nothing else in it outlives the cycle; git history keeps the file. The spec stays. The deletion rides the same commit as the collapse (item 6); a CI-failure return to Step 4 does not need the plan (`p2-04-review.md` rule 2).
+   - **Intake.** Delete each shipped feature's `docs/specs/<feature-slug>/intake.md`, if there is one, when it says `Admin: no` and its Fit is `fits` or `extends`. Keep an admin intake (it holds the agreed admin scope) and a `does not fit` intake (it records the amended document).
    - Archived files are read only when a step names them (the restore rule in `p2-05-e2e.md`).
 5. Run `node kit/scripts/lint-docs.js` again: no growth warning for this unit may remain.
-6. Commit and push `docs/backlog.json`, `docs/roadmap.md`, the collapsed `docs/phase-2-session.md` and `docs/E2E-TESTS.md`, `docs/archive/`, and the plan deletion to the same branch so the same PR carries them.
+6. Commit and push `docs/backlog.json`, `docs/roadmap.md`, the collapsed `docs/phase-2-session.md` and `docs/E2E-TESTS.md`, `docs/archive/`, and the plan and intake deletions to the same branch so the same PR carries them.
 
 ### 5. CI status
 
@@ -86,7 +87,7 @@ Read the PR's check status **once** (needs a CI row in Verification Commands or 
 - [ ] CI status reported (a failing run returned to Step 4 at most once)
 - [ ] `shipped` events with PR (or local commit) evidence for every feature built; releases closed; render script exits 0
 - [ ] Ship checklist shown with every applicable item `pass`, `fixed`, or user-waived
-- [ ] Impact merge done; unit collapsed and archived; plan deleted; `AGENTS.md` and root `CHANGELOG.md` updated where applicable; lint-docs reports no errors and no growth warning for this unit
+- [ ] Impact merge done; unit collapsed; plan and routine intake deleted; fixed known issues archived; `AGENTS.md` and root `CHANGELOG.md` updated where applicable; lint-docs reports no errors and no growth warning for this unit
 - [ ] `scope: feature` with `pending` features left: the user answered the next-step question; nothing started unprompted
 
 ## Transitions

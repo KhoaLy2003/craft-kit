@@ -12,4 +12,4 @@
 |---|---|---|---|---|---|
 | KI-1 | `<feature-slug>` Step 4 | `<AC ID or file path>` | minor | <one line> | open |
 
-`Severity` is `minor` (review finding) or `gap` (an AC excluded, failing, or not covered). `Status` is `open`, `fixed`, or `accepted` (the user decided to keep it; add the date in Description). A row is closed by setting its Status and adding the commit or PR in Description; rows are never deleted.
+`Severity` is `minor` (review finding) or `gap` (an AC excluded, failing, or not covered). `Status` is `open`, `fixed`, or `accepted` (the user decided to keep it; add the date in Description). A row is closed by setting its Status and adding the commit or PR in Description; rows are never dropped: Phase 2 Ship moves `fixed` rows to `docs/archive/known-issues.md`, and a new ID is one above the highest in both files.

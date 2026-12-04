@@ -82,13 +82,13 @@ function checkSize(file, docPath, hint, add) {
   if (bytes > MAX_DOC_BYTES) add(file, 'warning', `growth: ${Math.round(bytes / 1024)} KB, over ${MAX_DOC_BYTES / 1024} KB; ${hint}`);
 }
 
-// Session log: one `## <unit>` section per feature. A shipped unit keeps its steps table and a one-line
-// Outcome only, so any note bullet left in it means it was not collapsed.
+// Session log: one `## <unit>` section per feature. A shipped unit keeps its heading and a one-line
+// Outcome only (older kits also kept the steps table), so any note bullet left in it means it was not collapsed.
 function lintSessionLog(docsDir, add) {
   const file = 'docs/phase-2-session.md';
   const docPath = path.join(docsDir, 'phase-2-session.md');
   if (!fs.existsSync(docPath)) return;
-  checkSize(file, docPath, 'collapse and archive shipped units (kit/session-logging.md)', add);
+  checkSize(file, docPath, 'collapse shipped units to their Outcome line (kit/phase-log-collapse.md)', add);
   const lines = readLines(docPath);
   const long = lines.map((l, i) => [l.length, i + 1]).filter(([len]) => len > MAX_LINE);
   if (long.length) add(file, 'warning', `growth: ${long.length} line(s) over ${MAX_LINE} characters (first at line ${long[0][1]}); keep Output cells to paths and notes to one line`);
@@ -109,7 +109,7 @@ function lintSessionLog(docsDir, add) {
     }
   }
   for (const s of sections) {
-    if (s.shipped && s.notes > 0) add(file, 'warning', `growth: shipped unit "${s.title}" is not collapsed (${s.notes} note line(s)); archive it to docs/archive/phase-2-session/ and keep the steps table and an Outcome line`);
+    if (s.shipped && s.notes > 0) add(file, 'warning', `growth: shipped unit "${s.title}" is not collapsed (${s.notes} note line(s)); keep only its heading and an Outcome line (kit/phase-log-collapse.md)`);
     else if (s.notes > MAX_NOTES) add(file, 'warning', `growth: unit "${s.title}" has ${s.notes} notes, over ${MAX_NOTES}`);
   }
 }
