@@ -2,7 +2,7 @@
 
 > **Status: experimental — not yet validated in a test round.**
 >
-> **Use once per project** whose `docs/phase-2-session.md` or `docs/E2E-TESTS.md` still carries the full text of features that already shipped (built on a kit version before Ship collapsed units). New projects never run this: Phase 2 Step 7 collapses each unit as it ships.
+> **Use once per project** whose `docs/phase-2-session.md` or `docs/E2E-TESTS.md` still carries the full text of features that already shipped (built on a kit version before Ship collapsed units), or shipped units that still keep a steps table above their `Outcome:` line. New projects never run this: Phase 2 Step 7 collapses each unit as it ships.
 >
 > Output: each shipped unit's text moved unchanged to `docs/archive/`, with a short stub left in place. Nothing is deleted; no other document is touched.
 
@@ -36,16 +36,17 @@ What to have ready: `docs/phase-2-session.md`, `docs/E2E-TESTS.md` (either may b
 
 ## Step 1 — Preflight & detect
 
-1. Run `node kit/scripts/lint-docs.js` and show the growth warnings. Stop if there are none.
-2. List the shipped units: sections of `docs/phase-2-session.md` whose Step 7 row is `complete`, plus features with a `shipped` event in `docs/backlog.json` that have a block in `docs/E2E-TESTS.md`. Stop if there are none. Sections whose heading carries a feature id (for example `levels-xp (F24)`) keep the full heading text; the archive file name is the slug.
+1. Run `node kit/scripts/lint-docs.js` and show the growth warnings.
+2. List the shipped units: sections of `docs/phase-2-session.md` whose Step 7 row is `complete`, plus features with a `shipped` event in `docs/backlog.json` that have a block in `docs/E2E-TESTS.md`. Include **table stubs**: sections with an `Outcome:` line under a steps table whose rows are all `complete` or `skipped`. Stop if there is neither. Sections whose heading carries a feature id (for example `levels-xp (F24)`) keep the full heading text; the archive file name is the slug.
 
 ## Step 2 — Propose
 
 One read-only general-purpose agent dispatch carrying `PROJECT_ROOT`; it writes no files and returns, per shipped unit:
 
 - the archive paths: `docs/archive/phase-2-session/<unit-slug>.md` and, when the unit has an E2E block, `docs/archive/e2e/<feature-slug>.md`;
-- the session stub, in the format of `kit/steps/phase-2/p2-07-ship.md` section 4 (Output cells reduced to the file paths named in them, `—` when none). The PR reference comes from the `shipped` event's evidence; the counts from the section's E2E row or the E2E block's Status column; each missing item is `unknown`;
+- the session stub: the `## <unit>` heading and the `Outcome:` line of `kit/steps/phase-2/p2-07-ship.md` section 4, followed here by `Archive: <path>`. The PR reference comes from the `shipped` event's evidence; the counts from the section's E2E row or the E2E block's Status column; each missing item is `unknown`;
 - the E2E stub (same Ship section), replacing the block and moving the unit's Section 8 rows (rows whose Scope names the feature) to the archive;
+- for a table stub: the same section without its table, keeping its `Outcome:` lines. When no `Outcome:` line names an existing archive file, archive the section first;
 - the size of each file before and after.
 
 Unit-level Run Log rows that name several features go to the archive of the first feature they name, and the stub list says so.
@@ -58,7 +59,7 @@ Gate summary: *"[n] shipped units, about [x] KB in the session log and [y] KB in
 
 ## Step 4 — Write & verify
 
-1. Per approved unit, write the archive file first (text unchanged), then replace the section or block with its stub.
+1. Per approved unit, write the archive file first (text unchanged), then replace the section or block with its stub. **Never overwrite an existing archive file:** a table stub that already has one gets only the section replaced; any other unit whose archive path is taken (a slug reused for a later cycle) appends its text below the earlier one.
 2. Re-read each archive file and confirm it contains the moved text; if any is short, restore the original text before going on.
 3. Re-run `node kit/scripts/lint-docs.js`. The shipped-unit warnings are gone; whatever remains (an in-progress unit's notes, a long line in the E2E doc's static sections) is reported to the user, never edited here.
 4. Leave `docs/archive/` out of `.gitignore`; it is committed.
@@ -73,4 +74,4 @@ Gate summary: *"[n] shipped units, about [x] KB in the session log and [y] KB in
 ## Exceptions
 
 - **No E2E doc, or no session log:** do the other one; say which is missing.
-- **A unit has no archive-worthy text** (its section is already a table and one line): skip it and say so.
+- **A unit is already collapsed** (heading and `Outcome:` lines only): skip it.

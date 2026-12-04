@@ -103,13 +103,14 @@ Write the feature to the backlog and roadmap, then hand off to Phase 2.
 - Refresh `Last updated` on `roadmap.md`; add `intake.md` to its `Based on`.
 - **Dependency gate.** Print no Phase 2 prompt while any `depends_on` feature is not `shipped` in `docs/backlog.json`; `render-backlog.js` rejects the state too once Phase 2 starts (`in-progress` with an unshipped dependency).
 - Commit nothing; Phase 2 Ship commits `backlog.json` and the roadmap with the feature. (A handover makes a WIP commit, `kit/guides/session-handover.md`.)
+- **Collapse the log.** Replace the feature's section in `docs/maintenance-session.md` with its `## <feature-slug>` heading and one line: `Outcome: registered <F-id> in release <slug>; fit: <fits | extends | does not fit>.` Keep earlier `Outcome:` and cancellation lines.
 - Print the Phase 2 prompt, then tell the user to close this session and open a new one for Phase 2: `Run Phase 2 using kit/phase-2.md for feature <F-id>.`
 
 ### Completion criteria
 
 - [ ] The release and feature exist in `docs/backlog.json` with the next IDs; shipped features are unchanged; the render script exits 0
 - [ ] `docs/roadmap.md` has the `## Release <slug>` block and `Phase 2 Scope: feature`
-- [ ] `docs/maintenance-session.md` shows all steps complete for this feature
+- [ ] `docs/maintenance-session.md` has this feature's section collapsed to its heading and `Outcome:` line
 - [ ] The Phase 2 prompt was printed
 
 **Gate summary:** *"[F-id] [name] is registered as pending in release [slug]. Start Phase 2 for it in a new session?"*
@@ -122,5 +123,5 @@ When a registered feature is dropped, cancelled or changed before or during its 
 
 ## Output Checklist
 
-- [ ] Feature path: `docs/specs/<feature-slug>/intake.md` approved; `docs/backlog.json` updated and rendered; `docs/roadmap.md` release block; `docs/maintenance-session.md` shows every step complete
+- [ ] Feature path: `docs/specs/<feature-slug>/intake.md` approved; `docs/backlog.json` updated and rendered; `docs/roadmap.md` release block; `docs/maintenance-session.md` section collapsed
 - [ ] Bug path: the bug-fix prompt was printed and no feature artifacts were written

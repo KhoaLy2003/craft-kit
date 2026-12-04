@@ -34,7 +34,7 @@ Besides copying the kit, the installer writes these into the project:
 | `.claude/settings.json` | Three Claude Code hooks that record the conversation (see [Conversation audit](#conversation-audit)) |
 | `.gitignore` | A `docs/audit/` entry, so the recordings stay out of git |
 | `kit-lite/.craft-kit-version`, `kit-lite/.craft-kit-manifest.json` | Installed version and file list, used by `--force` upgrades |
-| `.claude/skills/report-kit-issue/SKILL.md`, `.craft-kit-skills.json` | The kit's own `/report-kit-issue` skill, and the list of skill files it wrote (used by `--force`). Written only when the install folder sits directly in the folder you ran the command from |
+| `.claude/skills/report-kit-issue/`, `.claude/skills/craft-kit-cleanup/`, `.craft-kit-skills.json` | The kit's own `/report-kit-issue` and `/craft-kit-cleanup` skills, and the list of skill files it wrote (used by `--force`). Written only when the install folder sits directly in the folder you ran the command from |
 
 Every write is idempotent and touches only its own marked block or entries. Your own text in `CLAUDE.md`, other hooks and other settings in `.claude/settings.json`, and existing `.gitignore` lines are kept.
 
@@ -52,6 +52,8 @@ The installer prints no skill prompts and makes no network calls for lite.
 ## Using it
 
 Found a problem with the kit itself (a step that is wrong, an installer failure)? Type `/report-kit-issue` in Claude Code. The skill checks the problem is about the kit, redacts your project details, shows you the issue, and files it only after you approve. Problems in your own app do not go there.
+
+Documents grown after many features? Commit your work, then type `/craft-kit-cleanup`. It lists what it would shorten or delete under `docs/`, and changes nothing until you approve. In another AI tool, ask it to read `.claude/skills/craft-kit-cleanup/SKILL.md` and follow it.
 
 Open your AI tool in the project folder and describe what you want:
 
@@ -104,7 +106,7 @@ Where your AI tool has no subagents, those offers become new-session offers.
 - **`docs/BRIEF.md`** — about one page: goal, users, stack, commands, data, one-line visual direction, the feature table in build order (each with a "done when"), edge cases, *Later*, *Out of scope* and *Assumptions*.
 - **`docs/SPEC.md`** — acceptance criteria per feature, with a Status column filled in at Verify.
 - **`docs/PLAN.md`** — task list for the build; deleted at Ship.
-- **`docs/NOTES.md`** — resume state, not a log: status, one specific next action, the task checklist, decisions a later session would otherwise re-ask, and open issues. It is rewritten, not appended, and stays under about 40 lines.
+- **`docs/NOTES.md`** — resume state, not a log: status, one specific next action, the task checklist, decisions a later session would otherwise re-ask, and open issues, one line each. It is rewritten, not appended: no section per feature or date, and no test or ship logs. Waivers, rule overrides and security decisions are never dropped.
 - **`docs/SHIP-CHECKLIST.md`** — what Ship must check before the commit (docs, changelog, config and env, migrations, tests and CI, tracking, PR and release), each item with its evidence. Created at your first Ship from a scan of the project; you keep, correct or drop each item. Any item that is not `pass`, `fixed` or waived by you stops Ship. Without a git remote, PR items are `n/a`.
 
 Resuming after a break needs nothing from you beyond opening a new session in the same folder and saying what you want, or `Start using kit-lite/START.md.`.

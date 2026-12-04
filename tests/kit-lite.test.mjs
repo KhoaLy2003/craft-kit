@@ -116,6 +116,17 @@ describe('install --lite', () => {
     assert.match(readFileSync(join(LITE, 'templates', 'BRIEF.md'), 'utf8'), /\*\*Reply language:\*\*/)
   })
 
+  test('NOTES shape and keep list live in START.md, which the template and steps point to', () => {
+    const read = (...p) => readFileSync(join(LITE, ...p), 'utf8')
+    const notes = read('START.md').split(/^## Notes$/m)[1].split(/^## Rules$/m)[0]
+    for (const s of ['## Status', '## Next action', '## Tasks', '## Decisions', '## Open issues']) assert.ok(notes.includes(`| \`${s}\` |`), `Notes table lacks ${s}`)
+    for (const s of ['No new section per feature', 'Never drop while rewriting', 'waiver', 'security or privacy', 'renumbering']) assert.ok(notes.includes(s), `Notes rules lack ${s}`)
+    assert.match(read('templates', 'NOTES.md'), /START\.md → Notes/)
+    assert.deepEqual(read('templates', 'NOTES.md').match(/^## .+$/gm).map(h => h.trim()), ['## Status', '## Next action', '## Tasks', '## Decisions', '## Open issues'])
+    for (const f of ['step-4-build.md', 'step-5-verify.md', 'step-6-ship.md']) assert.match(read(f), /one line/)
+    assert.match(read('step-6-ship.md'), /`START\.md` → Notes/)
+  })
+
   test('step 6 syncs with the base branch before the landing checks', () => {
     const body = readFileSync(join(LITE, 'step-6-ship.md'), 'utf8')
     const at = re => { const m = body.match(re); assert.ok(m, `step-6-ship.md lacks ${re}`); return m.index }

@@ -58,7 +58,7 @@ Resolved once in Phase 1 (`kit/phase-1-bootstrap.md` → "Model tiers"), which w
 
 17. **Base branch** — every branch starts from, and every PR targets, the project's base branch: the `Base branch:` line under `docs/constitution.md` → Verification Commands, or `main` when the line is missing (Phase 1 Step 7 and Adopt Step 3 write it). `main` in any kit text means this branch. Never push to it.
 
-18. **Resume on re-entry** — a workflow started while its session log already has a section for the unit is a resume, never a fresh start: do not re-ask answered questions or overwrite finished artifacts. Act on the first step that is not `complete` or `skipped`, and say `Resuming <workflow> at Step N — <Name>` before the banner. States: `kit/guides/conventions-detail.md` → "Resume on re-entry".
+18. **Resume on re-entry** — a workflow started while its session log already has a section for the unit is a resume, never a fresh start: do not re-ask answered questions or overwrite finished artifacts. A section collapsed to `Outcome:` lines is finished: a new cycle for that unit adds a new steps table under the heading and keeps those lines. Act on the first step that is not `complete` or `skipped`, and say `Resuming <workflow> at Step N — <Name>` before the banner. States: `kit/guides/conventions-detail.md` → "Resume on re-entry".
 
 19. **Session checkpoint** — after a hard gate clears, or any step the workflow names a seam, offer a handover as `kit/guides/session-handover.md` → Triggers defines (every workflow: Phase 1, 2, 3, bug fix, admin, adopt). "hand over", "new session" or "checkpoint" from the user is executed immediately.
 

@@ -7,6 +7,18 @@ Each entry notes what changed, which file(s), and what round or discussion promp
 <!-- insert new changelog below this comment -->
 ## [Unreleased]
 
+**Summary:** Less document buildup: finished units collapse to one line, new `/craft-kit-cleanup` skill for both kits · document cleanup review
+
+- **`kit/steps/phase-2/p2-07-ship.md`** — session unit becomes heading + `Outcome:` line (no archive copy); routine `intake.md` deleted; `fixed` known issues move to `docs/archive/`.
+- **`kit/phase-maintenance.md`, `phase-bug-fix.md`** — each collapses its own session-log section when the unit finishes.
+- **`kit/session-logging.md`, `orchestrator-conventions.md`** (rule 18) — a collapsed section is finished; a new cycle adds a table under it.
+- **`kit/phase-log-collapse.md`, `phase-upgrade.md`** (row 6) — also shrinks older table stubs.
+- **`kit/scripts/lint-docs.js`, `templates/known-issues.md`, `p2-04-review.md`** — messages and known-issue ID rule.
+- **`kit-lite/step-6-ship.md`** — an existing `README.md` is updated, not rewritten; `docs/NOTES.md` keeps one `Plan:` line.
+- **`kit-lite/START.md`** (new Notes section), **`templates/NOTES.md`, steps 4–6** — NOTES has five sections, no per-feature or log sections; waivers, overrides and security decisions are never dropped.
+- **`kit/skills/craft-kit-cleanup/`** — new user-invoked skill (`SKILL.md`, `full.md`, `lite.md`): scan, list, approve, then shorten, archive or delete.
+- **`docs-site/`, `AGENTS.md`, `tests/`** — install docs, skill list test and lint fixture.
+
 ---
 
 ## [0.0.62] - 2026-11-29

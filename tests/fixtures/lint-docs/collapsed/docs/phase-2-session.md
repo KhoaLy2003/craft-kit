@@ -9,6 +9,10 @@
 
 Outcome: shipped, PR #1, 12 of 12 acceptance criteria PASS. Full notes: docs/archive/phase-2-session/shipped-feature.md
 
+## one-line-feature
+
+Outcome: shipped, PR #2; 8 of 8 acceptance criteria PASS; 0 known issues.
+
 ## active-feature
 
 | Step | Name | Agent | Status | Output |
