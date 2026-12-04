@@ -7,6 +7,12 @@ Each entry notes what changed, which file(s), and what round or discussion promp
 <!-- insert new changelog below this comment -->
 ## [Unreleased]
 
+---
+
+## [0.0.63] - 2026-12-04
+
+**Summary:** Less document buildup: new /craft-kit-cleanup skill, fixed lite NOTES shape, finished units collapse
+
 **Summary:** Less document buildup: finished units collapse to one line, new `/craft-kit-cleanup` skill for both kits · document cleanup review
 
 - **`kit/steps/phase-2/p2-07-ship.md`** — session unit becomes heading + `Outcome:` line (no archive copy); routine `intake.md` deleted; `fixed` known issues move to `docs/archive/`.
@@ -18,6 +24,8 @@ Each entry notes what changed, which file(s), and what round or discussion promp
 - **`kit-lite/START.md`** (new Notes section), **`templates/NOTES.md`, steps 4–6** — NOTES has five sections, no per-feature or log sections; waivers, overrides and security decisions are never dropped.
 - **`kit/skills/craft-kit-cleanup/`** — new user-invoked skill (`SKILL.md`, `full.md`, `lite.md`): scan, list, approve, then shorten, archive or delete.
 - **`docs-site/`, `AGENTS.md`, `tests/`** — install docs, skill list test and lint fixture.
+
+---
 
 ---
 
