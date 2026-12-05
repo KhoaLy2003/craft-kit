@@ -10,7 +10,7 @@
 - **Outputs**:
   - committed branch; pushed branch and PR against the base branch (conventions rule 17; unless local-only) from `kit/templates/pr-description.md`
   - `shipped` event in `docs/backlog.json` per shipped feature; regenerated `docs/roadmap.md` table (`docs/backlog.html` is regenerated locally and git-ignored)
-  - the unit collapsed in the session log and the E2E doc (E2E cases archived under `docs/archive/e2e/`); the unit's `plan.md` and a routine `intake.md` deleted; fixed known issues archived; CI status reported to the user
+  - the unit collapsed in the session log and the E2E doc (E2E cases archived under `docs/archive/e2e/`); the unit's `plan.md` and a routine `intake.md` deleted; fixed known issues archived; the unit's `docs/handover.md` deleted; CI status reported to the user
 - **Template**: `kit/templates/pr-description.md`, `kit/templates/ship-checklist.md`
 
 ## Rules
@@ -31,6 +31,7 @@ Work in this order.
 - **Re-verify.** If code changed since the last Definition of Done run, run it again (conventions → Definition of Done step 3).
 - **Docs lint** (conventions rule 11). Fix errors; show warnings; warnings never block. For a stale warning on a doc this cycle already covered, set its `**Reviewed against:**` date instead of editing the body. A growth warning for this unit's own section is expected now; the collapse in section 4 clears it.
 - **Known issues.** `scope: all` asks the user to fix or accept each `open` row (Status `accepted`) before the commit. Move every `fixed` row to `docs/archive/known-issues.md` (same table header; create it if missing); `open` and `accepted` rows stay. A new ID is one above the highest in both files. Stage both files when this cycle added or moved rows.
+- **Handover.** If `docs/handover.md` names this unit, delete it so the commit carries the removal: a shipped unit has nothing to resume.
 - **Product changelog.** If the project has a root `CHANGELOG.md`, add one entry under Unreleased in its format; never create one.
 - **Secrets.** Confirm `.env` and `.test-accounts.json` are git-ignored (`git ls-files .test-accounts.json` returns nothing). `docs/E2E-TESTS.md` and `docs/ENV_SETUP.md` hold names and ids only, never values.
 
@@ -87,7 +88,7 @@ Read the PR's check status **once** (needs a CI row in Verification Commands or 
 - [ ] CI status reported (a failing run returned to Step 4 at most once)
 - [ ] `shipped` events with PR (or local commit) evidence for every feature built; releases closed; render script exits 0
 - [ ] Ship checklist shown with every applicable item `pass`, `fixed`, or user-waived
-- [ ] Impact merge done; unit collapsed; plan and routine intake deleted; fixed known issues archived; `AGENTS.md` and root `CHANGELOG.md` updated where applicable; lint-docs reports no errors and no growth warning for this unit
+- [ ] Impact merge done; unit collapsed; plan and routine intake deleted; fixed known issues archived; no handover left for this unit; `AGENTS.md` and root `CHANGELOG.md` updated where applicable; lint-docs reports no errors and no growth warning for this unit
 - [ ] `scope: feature` with `pending` features left: the user answered the next-step question; nothing started unprompted
 
 ## Transitions

@@ -24,7 +24,7 @@ The folder holding that manifest is the **kit folder**; its name may differ from
 ## 2. Preconditions
 
 - `git status --porcelain -- docs AGENTS.md CLAUDE.md README.md` prints nothing. Otherwise ask the user to commit or stash first, and stop. No git repository: stop; nothing could be recovered.
-- `docs/handover.md` exists, or a workflow is in progress (see the kit's rules file): the unit it names is off limits. Say so.
+- `docs/handover.md` exists, or a workflow is in progress (see the kit's rules file): the unit it names is off limits, unless the rules file calls the handover stale. Say so.
 
 ## 3. Scan (read-only)
 
@@ -54,7 +54,7 @@ Show one numbered table and wait. Change nothing before the answer.
 
 Ask: *"Apply all, or tell me what to change? (yes / edit / cancel)"*. Only an explicit yes counts. A `yes` does not cover the permanent list unless the reply names it. After an `edit`, show the revised table and ask again.
 
-**The table holds only reductions:** rows that delete, archive or shorten text that is duplicated, finished or no longer read (plus a pointer line the rules file names). A fact that is stale or wrong, a rewrite that asserts something new, or an edit that saves nothing goes under **Noticed** below the table; it is not applied by a `yes`. No rows left: say there is nothing to clean, list what you noticed, and end without writing.
+**The table holds only reductions:** rows that delete, archive or shorten text that is duplicated, finished or no longer read (plus a pointer line, `Outcome:` line or path rewrite the rules file names). A fact that is stale or wrong, a rewrite that asserts something new, or an edit that saves nothing goes under **Noticed** below the table; it is not applied by a `yes`. No rows left: say there is nothing to clean, list what you noticed, and end without writing.
 
 ## 5. Apply
 
@@ -71,7 +71,7 @@ Run the checks in the rules file. Then report: what changed, what was skipped an
 
 ## Never
 
-- Touch application code, the kit folder, `.env*`, `.test-accounts.json`, `docs/handover.md` or `docs/backlog.json`.
+- Touch application code, the kit folder, `.env*`, `.test-accounts.json`, `docs/handover.md` (except a stale one the rules file lets you delete) or `docs/backlog.json`.
 - Edit the `## Workflow (craft-kit)` or `craft-kit-lite` block in `AGENTS.md` or `CLAUDE.md`.
 - Reuse, renumber or drop an ID (feature, acceptance criterion, known issue).
 - Rewrite meaning while shortening: no new rules, decisions or requirements.

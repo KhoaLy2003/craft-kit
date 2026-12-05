@@ -108,6 +108,15 @@ describe('lint-docs', () => {
     }
   })
 
+  test('growth: a unit the backlog has shipped is flagged although its Ship row is pending; Step headings belong to the unit above', () => {
+    const { status, out } = lint('stale-table')
+    assert.equal(status, 0, out)
+    assert.match(out, /growth: shipped unit "demo-app" is not collapsed \(6 note line\(s\)\).*steps table is stale/)
+    assert.match(out, /growth: shipped unit "mock-mode" is not collapsed/)
+    assert.doesNotMatch(out, /unit "Step 4/)
+    assert.doesNotMatch(out, /"(step-counter|rework|half-done)"/)
+  })
+
   test('a missing docs folder is an error', () => {
     const r = spawnSync(process.execPath, [SCRIPT, join(ROOT, 'tests', 'fixtures', 'lint-docs', 'valid', 'docs')], { encoding: 'utf8' })
     assert.equal(r.status, 1)

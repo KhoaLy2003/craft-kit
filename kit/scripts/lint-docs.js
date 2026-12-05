@@ -13,7 +13,8 @@
 //   3. docs/.craft-kit.json exists and matches its schema (missing: warning; malformed: error).
 //   4. growth (warnings only), checked by name in docs/phase-2-session.md and docs/E2E-TESTS.md:
 //      file over 20 KB; lines over 400 characters; a unit with more than 5 notes; a shipped unit
-//      (Step 7 `complete`) that still has notes (not collapsed); a Run Log row over 300 characters.
+//      (Step 7 `complete`, or every feature it covers shipped in backlog.json) that still has
+//      notes (not collapsed); a Run Log row over 300 characters.
 // Output: a table of file | severity | message. Exit 1 on any error, 0 otherwise (warnings only).
 
 const fs = require('fs');
@@ -82,8 +83,47 @@ function checkSize(file, docPath, hint, add) {
   if (bytes > MAX_DOC_BYTES) add(file, 'warning', `growth: ${Math.round(bytes / 1024)} KB, over ${MAX_DOC_BYTES / 1024} KB; ${hint}`);
 }
 
+const kebab = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+function readFeatures(docsDir) {
+  try {
+    const backlog = JSON.parse(fs.readFileSync(path.join(docsDir, 'backlog.json'), 'utf8'));
+    return Array.isArray(backlog.features) ? backlog.features.filter(Boolean) : [];
+  } catch { return []; }
+}
+
+// Feature numbers named in `text`; a range such as F01–F11 is inclusive.
+function featureNumbers(text) {
+  const numbers = [];
+  const rest = text.replace(/F(\d+)\s*[–-]\s*F(\d+)/g, (m, from, to) => {
+    for (let n = Number(from); n <= Number(to); n++) numbers.push(n);
+    return '';
+  });
+  for (const m of rest.matchAll(/F(\d+)/g)) numbers.push(Number(m[1]));
+  return numbers;
+}
+
+// A unit's features: the ids on its Scope line, else in its heading, else the feature named like the heading.
+function shippedInBacklog(section, features) {
+  let numbers = featureNumbers(section.scope);
+  if (!numbers.length) numbers = featureNumbers((/\(([^)]*)\)/.exec(section.title) || [])[1] || '');
+  const covered = numbers.length
+    ? numbers.map(n => features.find(f => Number(String(f.id).replace(/^F/, '')) === n))
+    : features.filter(f => kebab(f.name) === section.title);
+  return covered.length > 0 && covered.every(f => f && f.status === 'shipped' && (f.events || []).some(e => e.type === 'shipped'));
+}
+
+// Whether a table row appears before the next `## ` heading.
+function hasTable(lines, from) {
+  for (let i = from; i < lines.length && !/^##\s/.test(lines[i]); i++) {
+    if (lines[i].trim().startsWith('|')) return true;
+  }
+  return false;
+}
+
 // Session log: one `## <unit>` section per feature. A shipped unit keeps its heading and a one-line
 // Outcome only (older kits also kept the steps table), so any note bullet left in it means it was not collapsed.
+// A `## Step ...` heading with no steps table is part of the unit above it.
 function lintSessionLog(docsDir, add) {
   const file = 'docs/phase-2-session.md';
   const docPath = path.join(docsDir, 'phase-2-session.md');
@@ -94,13 +134,20 @@ function lintSessionLog(docsDir, add) {
   if (long.length) add(file, 'warning', `growth: ${long.length} line(s) over ${MAX_LINE} characters (first at line ${long[0][1]}); keep Output cells to paths and notes to one line`);
   const sections = [];
   let nameCol = 2, statusCol = 4; // default layout: | Step | Name | Agent | Status | Output |
-  for (const line of lines) {
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
     const h = /^##\s+(.+?)\s*$/.exec(line);
-    if (h) sections.push({ title: h[1], notes: 0, shipped: false });
-    else if (sections.length) {
+    if (h) {
+      if (sections.length && /^Step\s+\d/i.test(h[1]) && !hasTable(lines, i + 1)) continue;
+      sections.push({ title: h[1], notes: 0, shipped: false, scope: '', table: false, outcome: false });
+    } else if (sections.length) {
       const s = sections[sections.length - 1];
+      const scope = /^(?:[-*]\s+)?Scope:[^(]*\(([^)]*)\)/.exec(line);
+      if (scope && !s.table) s.scope = scope[1];
+      if (/^Outcome:/.test(line)) s.outcome = true;
       if (/^\s*[-*]\s/.test(line)) s.notes++;
       else if (line.trim().startsWith('|')) {
+        s.table = true;
         const cells = line.split('|').map(c => c.trim());
         const lower = cells.map(c => c.toLowerCase());
         if (lower.includes('status') && lower.includes('name')) { nameCol = lower.indexOf('name'); statusCol = lower.indexOf('status'); continue; }
@@ -108,8 +155,12 @@ function lintSessionLog(docsDir, add) {
       }
     }
   }
+  const features = readFeatures(docsDir);
   for (const s of sections) {
-    if (s.shipped && s.notes > 0) add(file, 'warning', `growth: shipped unit "${s.title}" is not collapsed (${s.notes} note line(s)); keep only its heading and an Outcome line (kit/phase-log-collapse.md)`);
+    // An Outcome line with a table means an older stub or a new cycle: only the table's own Ship row counts.
+    const stale = !s.shipped && s.table && !s.outcome && shippedInBacklog(s, features);
+    const note = stale ? ' (the backlog has it shipped; its steps table is stale)' : '';
+    if ((s.shipped || stale) && s.notes > 0) add(file, 'warning', `growth: shipped unit "${s.title}" is not collapsed (${s.notes} note line(s))${note}; keep only its heading and an Outcome line (kit/phase-log-collapse.md)`);
     else if (s.notes > MAX_NOTES) add(file, 'warning', `growth: unit "${s.title}" has ${s.notes} notes, over ${MAX_NOTES}`);
   }
 }
