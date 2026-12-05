@@ -6,10 +6,10 @@
 
 - Read `docs/backlog.json`. A feature is **shipped** only with `status: shipped` and a `shipped` event.
 - A session-log unit covers the feature IDs on its `Scope:` line (a range such as `F01–F11` is inclusive), else the IDs in its heading, else the feature whose lowercase kebab-case name is the heading. A `## Step …` heading with no steps table belongs to the unit above it.
-- **Stale table:** a `docs/phase-2-session.md` unit with unfinished rows and no `Outcome:` line, whose features are all shipped, and whose branch, if the section names one that still exists, gets no `+` line from `git cherry <base branch> <branch>` (base branch: `<kit>/orchestrator-conventions.md` rule 17). It was shipped outside Step 7: the unit counts as shipped. List the table under Noticed.
+- **Stale table:** a `docs/phase-2-session.md` unit with unfinished rows and no `Outcome:` line, whose features are all shipped, and whose branch, if the section names one that still exists, gets no `+` line from `git cherry <base branch> <branch>` (base branch: `<kit>/orchestrator-conventions.md` rule 17). It was shipped outside Step 7: the unit counts as shipped. List the table under Noticed. A branch with `+` lines may have been squash-merged: ask under Noticed, and on a yes show a revised table.
 - In progress (off limits, in every document): `in-progress` features, and any session-log section with a steps table that has a row other than `complete` or `skipped`, stale tables excepted. A unit that matches no feature is not shipped.
 - **Stale handover:** `docs/handover.md` for work that is finished: a Phase 2 unit whose features are all shipped, or a bug fix whose `docs/bug-session.md` section holds only `Outcome:` lines; neither with a newer unfinished table. It blocks nothing; offer deleting it as its own row. Any other handover is current.
-- A release not marked `shipped` although all its Must features are: list under Noticed.
+- A release not marked `shipped` although it has no `pending` or `in-progress` Must feature and at least one `shipped` feature: list under Noticed.
 - Run `node <kit>/scripts/lint-docs.js` and keep the output for comparison.
 
 ## Per unit and append-only
@@ -18,10 +18,10 @@
 |---|---|---|
 | `docs/phase-2-session.md`, `docs/E2E-TESTS.md` | lint `growth:` warning, shipped units not collapsed, or stale tables | Do not redo it here: tell the user to run `<kit>/phase-log-collapse.md`, best before this cleanup (it frees `e2e-runs/` citations). Name what it will not shrink: unshipped units, static, non-functional and hand-off sections |
 | `docs/maintenance-session.md` sections | the feature is registered (all rows `complete` or `skipped`) | collapse to the `## <slug>` heading, `Outcome:` and cancellation lines |
-| `docs/bug-session.md` sections | all rows done and the fix commit is reachable from the base branch, whatever the Output cell says | collapse to the heading and `Outcome:` line |
+| `docs/bug-session.md` sections | all rows done and the fix commit is on the base branch (`git log <base branch> --grep "resolves <bug-slug>"`), whatever the Output cell says | collapse to the heading and `Outcome:` line |
 | `specs/**/plan.md` | every feature it covers (named in its title or tasks) is shipped | delete only if each `## Architecture Impact` item is recorded in `architecture.md` or `constitution.md`; an item the code no longer has is obsolete, not missing. Show `Impact merged: yes` or `missing: <items>` in the row's Why; missing: keep the plan |
 | `specs/<slug>/intake.md` | shipped, `Admin: no`, Fit `fits` or `extends` | delete. Keep admin and `does not fit` intakes |
-| `specs/bugs/<slug>/assess.md` | the fix commit is reachable from the base branch | archive to `docs/archive/bugs/<slug>.md`; delete instead only when the commit or PR text already states the root cause |
+| `specs/bugs/<slug>/assess.md` | the fix commit is on the base branch (as above) | archive to `docs/archive/bugs/<slug>.md`; delete instead only when the commit or PR text already states the root cause |
 | `docs/known-issues.md` | rows whose Status starts with `fixed` | move to `docs/archive/known-issues.md`; `open` and `accepted` stay. Other wording (such as `resolved`): list under Noticed |
 | `## Release <slug>` blocks in `docs/roadmap.md` | that release is `shipped` or `cancelled` in the backlog | move to `docs/archive/roadmap-releases.md`; keep the numbered template sections and the generated feature table |
 | `specs/<slug>/screens/`, `designs/<slug>/` | shipped | default **keep** (a later change to the feature reads them); offer to archive large design files, and name large git-ignored exports under `designs/` |
@@ -64,7 +64,7 @@ Keep as they are: `roadmap.md` main sections, `MODELS.md`, `.craft-kit.json`, `s
 ## Links after moving or deleting
 
 - **Moved:** rewrite each path to the new location, also in documents marked keep or shorten-only; leave `Last updated` as is. List these edits with the move's row.
-- **Deleted:** history stays as written: `docs/archive/`, `docs/backlog.json`, session logs, `[Src: …]` notes, `Based on` lines and roadmap `## Release` blocks, and `e2e-runs/` citations you named in the proposal. Any other mention that sends a reader or a step to the file (such as a ship-checklist evidence path): fix it in the row, or keep the file.
+- **Deleted:** history stays as written: `docs/archive/`, `docs/backlog.json`, session logs, `[Src: …]` notes, `Based on` lines, ship-checklist `Source` cells and notes, roadmap `## Release` blocks, and `e2e-runs/` citations you named in the proposal. Any other mention that sends a reader or a step to the file (such as a ship-checklist `Check (evidence)` cell): fix it in the row, even in a kept document (never `docs/backlog.json`), or keep the file.
 
 ## Checks after applying
 

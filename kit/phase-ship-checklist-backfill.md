@@ -12,6 +12,7 @@ Universal rules: `kit/orchestrator-conventions.md`.
 
 - **Evidence only.** Every item comes from a file the scan read, or from you. An item the scan cannot settle is `unknown`; it is never guessed from common practice.
 - **Shared rules** (nothing invented, code beats docs, monorepo): `kit/phase-upgrade.md` → Shared module rules. A category the project does not have is `n/a — <reason>`.
+- **No transient files.** `docs/handover.md` is never an item's evidence or source: Ship deletes it.
 - **Read-only scan.** The scan runs no command with side effects; commands are listed as checks, not executed.
 - **Conflicts.** When two sources disagree (for example the README names one changelog rule and the scripts another), report it to you.
 
