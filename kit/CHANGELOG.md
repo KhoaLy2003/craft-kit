@@ -7,6 +7,12 @@ Each entry notes what changed, which file(s), and what round or discussion promp
 <!-- insert new changelog below this comment -->
 ## [Unreleased]
 
+---
+
+## [0.0.64] - 2026-12-05
+
+**Summary:** Cleanup works on full-kit projects that shipped outside Step 7 · /craft-kit-cleanup test round on a real full-kit project
+
 **Summary:** Cleanup works on full-kit projects that shipped outside Step 7 · `/craft-kit-cleanup` test round on a real full-kit project
 
 - **`kit/skills/craft-kit-cleanup/full.md`** — stale tables and stale handover; plan `Impact merged` gate; link rules after move or delete; older sections without `Outcome:`; known-issue, diagram by-product and `e2e-runs/` rules (large files offered).
@@ -15,6 +21,8 @@ Each entry notes what changed, which file(s), and what round or discussion promp
 - **`kit/scripts/lint-docs.js`** — same two rules in the growth warnings.
 - **`kit/steps/phase-2/p2-07-ship.md`** — deletes the shipped unit's `docs/handover.md`.
 - **`kit/phase-ship-checklist-backfill.md`** — never cites `docs/handover.md`; cleanup also asks about squash-merged branches and names the bug-fix commit search.
+
+---
 
 ---
 
