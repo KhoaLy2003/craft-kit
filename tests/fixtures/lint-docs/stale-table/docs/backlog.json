@@ -1,0 +1,54 @@
+{
+  "features": [
+    {
+      "id": "F01",
+      "name": "Shell",
+      "status": "shipped",
+      "events": [
+        {
+          "type": "shipped"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "name": "Browse",
+      "status": "shipped",
+      "events": [
+        {
+          "type": "shipped"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "name": "Mock mode",
+      "status": "shipped",
+      "events": [
+        {
+          "type": "shipped"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "name": "Rework",
+      "status": "shipped",
+      "events": [
+        {
+          "type": "shipped"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "name": "Later thing",
+      "status": "pending",
+      "events": [
+        {
+          "type": "created"
+        }
+      ]
+    }
+  ]
+}

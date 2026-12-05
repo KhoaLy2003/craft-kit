@@ -10,7 +10,7 @@ Universal rules: `kit/orchestrator-conventions.md`.
 
 ## Limitations (read before running)
 
-- **Shipped units only.** A unit is shipped when its Step 7 row is `complete`, or `docs/backlog.json` has a `shipped` event for the feature. A unit in progress is never touched; its overlong notes and Run Log rows are reported, not edited.
+- **Shipped units only.** Step 1 says which units are shipped. A unit in progress is never touched; its overlong notes and Run Log rows are reported, not edited.
 - **Move, never rewrite.** The archive file holds the original text verbatim. The stub carries only facts found in that text or in `docs/backlog.json`; an item neither settles is `unknown`.
 - **Shared rules** (nothing invented, code beats docs, monorepo): `kit/phase-upgrade.md` → Shared module rules.
 - **No backfill of new columns.** The E2E `Evidence` column and the one-line Run Log rule apply to new blocks and rows from the next feature on; existing rows are archived, not reformatted.
@@ -37,7 +37,9 @@ What to have ready: `docs/phase-2-session.md`, `docs/E2E-TESTS.md` (either may b
 ## Step 1 — Preflight & detect
 
 1. Run `node kit/scripts/lint-docs.js` and show the growth warnings.
-2. List the shipped units: sections of `docs/phase-2-session.md` whose Step 7 row is `complete`, plus features with a `shipped` event in `docs/backlog.json` that have a block in `docs/E2E-TESTS.md`. Include **table stubs**: sections with an `Outcome:` line under a steps table whose rows are all `complete` or `skipped`. Stop if there is neither. Sections whose heading carries a feature id (for example `levels-xp (F24)`) keep the full heading text; the archive file name is the slug.
+2. List the shipped units: sections of `docs/phase-2-session.md` whose Step 7 row is `complete` or that have a **stale table** (below), plus features with a `shipped` event in `docs/backlog.json` that have a block in `docs/E2E-TESTS.md`. Include **table stubs**: sections with an `Outcome:` line under a steps table whose rows are all `complete` or `skipped`. Stop if there is neither. Sections whose heading carries a feature id (for example `levels-xp (F24)`) keep the full heading text; the archive file name is the slug.
+
+**Stale table** (shipped outside Step 7): unfinished rows and no `Outcome:` line, every feature of the unit has `status: shipped` and a `shipped` event, and the branch the section names, if it still exists, gets no `+` line from `git cherry <base branch> <branch>` (conventions rule 17). The unit's features are the IDs on its `Scope:` line (`F01–F11` is inclusive), else the IDs in its heading, else the feature whose lowercase kebab-case name is the heading; no match means not shipped. A branch with `+` lines may have been squash-merged: ask the user, and treat it as merged only on a yes. A `## Step …` heading with no steps table is not a unit: it belongs to the unit above it and moves with it.
 
 ## Step 2 — Propose
 
@@ -53,7 +55,7 @@ Unit-level Run Log rows that name several features go to the archive of the firs
 
 ## Step 3 — Review (hard gate)
 
-Show the table: unit, session KB before → after, E2E KB before → after, the Outcome line. Ask per unit: **collapse / skip**. Say that nothing is lost: the full text moves to `docs/archive/`, which stays in git history and is never read automatically.
+Show the table: unit, session KB before → after, E2E KB before → after, the Outcome line. Mark each stale table and name its unfinished rows: collapsing it accepts that those steps will not be run. Ask per unit: **collapse / skip**. Say that nothing is lost: the full text moves to `docs/archive/`, which stays in git history and is never read automatically.
 
 Gate summary: *"[n] shipped units, about [x] KB in the session log and [y] KB in the E2E doc, would shrink to about [x2] and [y2] KB. Collapse them all, or name a unit to skip?"*
 
