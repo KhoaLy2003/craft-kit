@@ -72,10 +72,10 @@ describe('install --lite', () => {
     assert.equal(existsSync(join(kit, 'old-step.md')), false)
   })
 
-  test('--no-hook and --no-audit are rejected without --lite', () => {
-    const r = spawnSync('node', [CLI, '--no-audit'], { cwd: tempDir(), input: '', encoding: 'utf8' })
+  test('--no-hook is rejected without --lite', () => {
+    const r = spawnSync('node', [CLI, '--no-hook'], { cwd: tempDir(), input: '', encoding: 'utf8' })
     assert.equal(r.status, 1)
-    assert.match(r.stderr, /only apply with --lite/)
+    assert.match(r.stderr, /only applies with --lite/)
   })
 
   test('every file START.md points to exists in the lite kit', () => {
@@ -313,9 +313,9 @@ describe('project wiring', () => {
     assert.ok(existsSync(join(dir, '.claude', 'settings.json')))
   })
 
-  test('the full kit install writes no lite wiring: no CLAUDE.md, hooks or .gitignore; only kit skills go into .claude/skills', () => {
+  test('the full kit install with --no-audit writes no wiring: no CLAUDE.md, hooks or .gitignore; only kit skills go into .claude/skills', () => {
     const dir = tempDir()
-    const r = spawnSync('node', [CLI, '--skip-setup'], { cwd: dir, input: '', encoding: 'utf8' })
+    const r = spawnSync('node', [CLI, '--skip-setup', '--no-audit'], { cwd: dir, input: '', encoding: 'utf8' })
     assert.equal(r.status, 0, r.stderr)
     assert.deepEqual(readdirSync(dir).sort(), ['.claude', 'kit'])
     assert.deepEqual(readdirSync(join(dir, '.claude')), ['skills'])

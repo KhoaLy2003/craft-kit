@@ -271,7 +271,7 @@ function usage () {
                     and conversation-audit hooks to .claude/settings.json
     --no-hook       With --lite: do not write the workflow block into CLAUDE.md / AGENTS.md
                     (the AI is then not asked for audit tags either)
-    --no-audit      With --lite: do not wire the audit hooks or the .gitignore entry
+    --no-audit      Do not wire the audit hooks or the .gitignore entry (both kits)
     --version       Print version and exit
     --help          Show this message
 
@@ -353,8 +353,8 @@ async function main () {
   const isLite    = args.includes('--lite')
   const noHook    = args.includes('--no-hook')
   const noAudit   = args.includes('--no-audit')
-  if ((noHook || noAudit) && !isLite) {
-    console.error(`\n  ${SYM.cross}  --no-hook and --no-audit only apply with --lite`)
+  if (noHook && !isLite) {
+    console.error(`\n  ${SYM.cross}  --no-hook only applies with --lite`)
     console.error(usage())
     process.exit(1)
   }
@@ -501,6 +501,19 @@ ${versionLine}
       console.log(`  ${SYM.check}  Workflow block  ${SYM.arrow}  ${written.map(([f, how]) => `${f} (${how})`).join(', ')}\n`)
     } else if (wired.audit) {
       console.log(`  ${dim('--no-hook: the AI is not asked to add the [audit] tag line, so every reply is recorded with Tag: (missing).')}\n`)
+    }
+  }
+
+  // Full kit: wire the same audit hooks as lite (no workflow block: Phase 1 Step 8 writes that, with the tag instruction).
+  // Hooks live in the project root's .claude/, so only wire them when the target sits inside the working directory.
+  if (!isLite && withSkills && !noAudit) {
+    if (lite.wireAuditHooks(projectRoot, path.relative(projectRoot, target)) === 'ok') {
+      lite.ensureGitignore(projectRoot)
+      console.log(`  ${SYM.check}  Audit hooks  ${SYM.arrow}  .claude/settings.json ${dim('(records to docs/audit/, git-ignored)')}
+`)
+    } else {
+      console.log(`  ${yellow('!')}  .claude/settings.json is not valid JSON; audit hooks not written. Fix the file and re-run with --force.
+`)
     }
   }
 

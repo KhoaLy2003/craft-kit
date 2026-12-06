@@ -202,6 +202,7 @@ When Phase 1 starts, the AI checks which of these your tool has. If something is
 | `kit/` | always | The workflow files, templates, and guides |
 | `kit/.craft-kit-version`, `kit/.craft-kit-manifest.json` | always | Installed version and the list of files shipped, used by `--force` upgrades |
 | `.claude/skills/report-kit-issue/`, `.claude/skills/craft-kit-cleanup/`, `.craft-kit-skills.json` | when the install folder sits in the folder you ran the command from | The kit's own `/report-kit-issue` and `/craft-kit-cleanup` skills, and the list of skill files it wrote (used by `--force`) |
+| `.claude/settings.json`, `.gitignore` entry `docs/audit/` | when the install folder sits in the folder you ran the command from, unless `--no-audit` | Claude Code hooks that record your prompts and the AI's replies to `docs/audit/` (git-ignored, stays on your machine). `/report-kit-issue` can scan these records for kit problems; it never rescans a file or re-reports a finding it already handled. An invalid `settings.json` is left untouched |
 | `.agents/skills/design-taste-frontend/` | if you accept the skill prompt | Optional skill, installed by the `skills` command |
 | `.agents/skills/archify/` | if you accept the skill prompt | Diagram skill, installed by the `skills` command |
 | `.claude/skills/`, `skills-lock.json` | if the `skills` command creates them | Per-tool skill locations and a lock file made by that command, not by CraftKit. A tool that does not use these locations ignores them |
