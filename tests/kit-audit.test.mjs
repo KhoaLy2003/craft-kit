@@ -96,3 +96,70 @@ describe('full-kit audit recorder', () => {
     assert.equal(validTag('workflow=phase2 step=1 gate=none kind=nap'), false)
   })
 })
+
+// ─── Installer wiring ─────────────────────────────────────────────────────────
+
+describe('full install audit wiring', () => {
+  const install = (cwd, args = []) => spawnSync('node', [CLI, '--skip-setup', ...args], { cwd, input: '', encoding: 'utf8', timeout: 20_000 })
+  const settingsPath = dir => join(dir, '.claude', 'settings.json')
+  const readSettings = dir => JSON.parse(readFileSync(settingsPath(dir), 'utf8'))
+  const ours = groups => groups.flatMap(g => g.hooks).filter(h => (h.args || []).some(a => a.includes('audit/record.js')))
+
+  test('wires three hooks pointing at kit/audit/record.js and ignores docs/audit/ once', () => {
+    const dir = tempDir()
+    const r = install(dir)
+    assert.equal(r.status, 0, r.stderr)
+    assert.ok(existsSync(join(dir, 'kit', 'audit', 'record.js')))
+    const hooks = readSettings(dir).hooks
+    for (const [event, mode] of [['UserPromptSubmit', 'prompt'], ['Stop', 'stop'], ['SessionEnd', 'end']]) {
+      assert.deepEqual(ours(hooks[event]).map(h => h.args), [['${CLAUDE_PROJECT_DIR}/kit/audit/record.js', mode]])
+    }
+    install(dir, ['--force'])
+    const ignore = readFileSync(join(dir, '.gitignore'), 'utf8').split(/\r?\n/).filter(l => l.trim() === 'docs/audit/')
+    assert.equal(ignore.length, 1)
+  })
+
+  test('--no-audit writes no settings.json and no gitignore entry', () => {
+    const dir = tempDir()
+    assert.equal(install(dir, ['--no-audit']).status, 0)
+    assert.equal(existsSync(settingsPath(dir)), false)
+    assert.equal(existsSync(join(dir, '.gitignore')), false)
+  })
+
+  test('--no-hook without --lite still exits 1', () => {
+    const r = install(tempDir(), ['--no-hook'])
+    assert.equal(r.status, 1)
+    assert.match(r.stderr, /--no-hook only applies with --lite/)
+  })
+
+  test('user hooks on the same event are kept and --force does not duplicate ours', () => {
+    const dir = tempDir()
+    mkdirSync(join(dir, '.claude'))
+    writeFileSync(settingsPath(dir), JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'echo mine' }] }] } }))
+    install(dir)
+    install(dir, ['--force'])
+    const stop = readSettings(dir).hooks.Stop
+    assert.equal(stop.flatMap(g => g.hooks).filter(h => h.command === 'echo mine').length, 1)
+    assert.equal(ours(stop).length, 1)
+  })
+
+  test('invalid settings.json is left byte-identical and the install still succeeds', () => {
+    const dir = tempDir()
+    mkdirSync(join(dir, '.claude'))
+    writeFileSync(settingsPath(dir), '{ nope')
+    const r = install(dir)
+    assert.equal(r.status, 0, r.stderr)
+    assert.equal(readFileSync(settingsPath(dir), 'utf8'), '{ nope')
+    assert.match(r.stdout, /not valid JSON/)
+  })
+
+  test('a target not directly under the working directory writes no .claude folder', () => {
+    const dir = tempDir()
+    const cwd = join(dir, 'proj')
+    mkdirSync(cwd)
+    const r = install(cwd, ['../elsewhere/kit'])
+    assert.equal(r.status, 0, r.stderr)
+    assert.equal(existsSync(join(cwd, '.claude')), false)
+    assert.equal(existsSync(join(dir, 'elsewhere', '.claude')), false)
+  })
+})
