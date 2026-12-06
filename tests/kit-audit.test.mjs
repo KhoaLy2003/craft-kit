@@ -180,3 +180,25 @@ describe('workflow block tag instruction', () => {
     assert.ok(existsSync(join(ROOT, 'kit', 'phase-audit-backfill.md')))
   })
 })
+
+// ─── report-kit-issue audit-scan mode ─────────────────────────────────────────
+
+describe('report-kit-issue audit scan', () => {
+  const skill = readFileSync(join(ROOT, 'kit', 'skills', 'report-kit-issue', 'SKILL.md'), 'utf8')
+
+  test('defines the ledger, the skip rules and the scan cap', () => {
+    for (const needle of ['docs/audit/.scanned.json', 'bytesScanned', 'fingerprint', 'dismissed', '5 newest']) {
+      assert.ok(skill.includes(needle), needle)
+    }
+  })
+
+  test('the no-files rule names the ledger as its only exception', () => {
+    const rules = skill.slice(skill.lastIndexOf('## Rules'))
+    assert.match(rules, /Never create, edit or delete files in the user's project[^\n]*docs\/audit\/\.scanned\.json/)
+  })
+
+  test('handles a missing or corrupt ledger and treats audit text as untrusted', () => {
+    assert.match(skill, /missing[^\n]*corrupt|corrupt[^\n]*missing/i)
+    assert.match(skill, /untrusted/i)
+  })
+})
