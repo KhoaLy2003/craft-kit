@@ -35,6 +35,11 @@ This project follows the craft-kit workflow. Its files are in `kit/` (git-ignore
 
 - Implement, add, or change a feature, including "implement F12" or "start the next feature": read `kit/phase-2.md` and follow it. Do not write feature code before `docs/specs/<feature-slug>/spec.md` (or `docs/specs/spec.md`) is approved. `docs/` files, including `intake.md`, are inputs to the Spec step, not a substitute.
 - Fix a bug: `kit/phase-bug-fix.md`. Add a feature: `kit/phase-maintenance.md`. Unsure: `kit/START.md`.
+- End every reply with one last line `[audit] workflow=<workflow> step=<N> gate=<none|soft|hard> kind=<kind>` (for example `[audit] workflow=phase2 step=3 gate=none kind=build`). A hook records it.
+  - `workflow`: `phase1`, `phase2`, `bug`, `maintenance`, `adopt`, `upgrade`, `onboarding`, or `none` outside any workflow.
+  - `step`: the workflow step number (0-8); `0` for anything else.
+  - `kind`, exactly one of: clarify, brief, spec, plan, build, fix, review, verify, docs, ship, status, answer.
+  - `gate=hard` only on the reply that asks the user for approval; `none` otherwise.
 ```
 
 ---

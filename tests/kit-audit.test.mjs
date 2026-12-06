@@ -163,3 +163,20 @@ describe('full install audit wiring', () => {
     assert.equal(existsSync(join(dir, 'elsewhere', '.claude')), false)
   })
 })
+
+// ─── Workflow block + upgrade module ──────────────────────────────────────────
+
+describe('workflow block tag instruction', () => {
+  const doc = readFileSync(join(ROOT, 'kit', 'guides', 'conventions-detail.md'), 'utf8')
+  const block = doc.slice(doc.indexOf('## Project workflow block'))
+
+  test('the project workflow block asks for the [audit] tag with every workflow value', () => {
+    assert.match(block, /\[audit\] workflow=/)
+    for (const w of WORKFLOWS) assert.ok(block.includes(w), w)
+  })
+
+  test('the upgrade registry lists the audit backfill module, which exists', () => {
+    assert.match(readFileSync(join(ROOT, 'kit', 'phase-upgrade.md'), 'utf8'), /kit\/phase-audit-backfill\.md/)
+    assert.ok(existsSync(join(ROOT, 'kit', 'phase-audit-backfill.md')))
+  })
+})
