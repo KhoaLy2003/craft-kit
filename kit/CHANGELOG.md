@@ -7,12 +7,20 @@ Each entry notes what changed, which file(s), and what round or discussion promp
 <!-- insert new changelog below this comment -->
 ## [Unreleased]
 
+---
+
+## [0.0.65] - 2026-12-06
+
+**Summary:** Full kit audit recording · report-kit-issue audit scan
+
 **Summary:** The full kit records the conversation like lite, and `report-kit-issue` scans it for kit problems · audit for the full kit
 
 - **`kit/audit/record.js`** — recorder; tag is `[audit] workflow=… step=0-8 gate=… kind=…`.
 - **`bin/cli.js`** — full install wires the hooks and the `docs/audit/` ignore entry; `--no-audit` now applies to both kits.
 - **`kit/guides/conventions-detail.md`**, **`kit/phase-audit-backfill.md`** (upgrade row 9) — the workflow block asks for the tag line.
 - **`kit/skills/report-kit-issue/SKILL.md`** — Step 1b audit scan: reads only unscanned bytes, skips fingerprints already reported or dismissed (ledger `docs/audit/.scanned.json`), 5 files per run.
+
+---
 
 ---
 
