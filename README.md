@@ -55,7 +55,12 @@ npx github:KhoaLy2003/craft-kit --force
 
 # Kit files only, skip setup prompts
 npx github:KhoaLy2003/craft-kit --skip-setup
+
+# Do not record the conversation (see below)
+npx github:KhoaLy2003/craft-kit --no-audit
 ```
+
+The install also wires Claude Code hooks in `.claude/settings.json` that record your prompts and the AI's final replies, quoted, to `docs/audit/<date>-<session>.md` (git-ignored; Claude Code only). The AI ends each reply with an `[audit] workflow=… step=… gate=… kind=…` tag once the project's workflow block carries the instruction (Phase 1 Step 8; older projects: the upgrade module `phase-audit-backfill.md`). If recording stops, `docs/audit/.errors.log` says why. `/report-kit-issue` can scan these records for kit problems and improvement points, skipping files it has already scanned and findings it has already reported. If `.claude/settings.json` is not valid JSON, the hooks are skipped. Opt out with `--no-audit`.
 
 Then:
 
