@@ -28,11 +28,11 @@ Mine `docs/audit/*.md` (written by the kit's recorder hooks; one file per sessio
 
 1. **Ledger.** Read `docs/audit/.scanned.json`. A missing or corrupt ledger means nothing is scanned yet: say so, start a new one, never crash. Shape:
    `{ "<audit file name>": { "bytesScanned": n, "complete": bool, "findings": [{ "fingerprint": "<kit file>|<step>|<short claim>", "status": "reported|dismissed|drafted", "issue": 123 }] } }`
-2. **Pick files.** Skip a file whose size equals `bytesScanned`. Read a grown file (an open session) only from `bytesScanned` onward. Take the 5 newest unscanned or grown files; if more remain, say how many and ask before reading them.
+2. **Pick files.** Skip a file whose size equals `bytesScanned`. Read a grown file (an open session) only from `bytesScanned` onward, starting at the next `## Turn` heading so you never begin mid-record; when you record `bytesScanned` in step 6, use the end of the last complete turn (the start of a trailing, possibly unfinished `## Turn`), not the raw file size. Take the 5 newest unscanned or grown files; if more remain, say how many and ask before reading them.
 3. **Read each file once**, looking for: a step asking the wrong thing; the user correcting or repeating themselves to the AI; a gate skipped or misreported; tags missing, off-list or contradicting the step; loops and rework; user confusion about what the kit wants; and improvement points (friction a template or step could remove).
 4. **Fingerprint each finding** (`<kit file>|<step>|<short claim>`). Drop any whose fingerprint is already in any ledger entry; a `dismissed` one stays dismissed. Re-check the rest against the installed kit text (Step 6b, point 1).
 5. **Draft** the survivors with Steps 3 to 6b: redact (raw prompts never go into an issue unredacted), search for duplicates, one approval round. In Step 2, skip the questions the audit already answers.
-6. **Update the ledger** last, for every file read, including files with no findings: set `bytesScanned` to the size you read, record each finding as `drafted`, then `reported` with its issue number once filed, or `dismissed` when the user drops it.
+6. **Update the ledger** last, for every file read, including files with no findings: set `bytesScanned` to the offset you read up to (Step 2), record each finding as `drafted`, then `reported` with its issue number once filed, or `dismissed` when the user drops it.
 
 ## 2. Ask the user for what only they know
 

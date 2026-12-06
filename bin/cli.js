@@ -517,19 +517,6 @@ ${versionLine}
     }
   }
 
-  // Full kit: wire the same audit hooks as lite (no workflow block: Phase 1 Step 8 writes that, with the tag instruction).
-  // Hooks live in the project root's .claude/, so only wire them when the target sits inside the working directory.
-  if (!isLite && withSkills && !noAudit) {
-    if (lite.wireAuditHooks(projectRoot, path.relative(projectRoot, target)) === 'ok') {
-      lite.ensureGitignore(projectRoot)
-      console.log(`  ${SYM.check}  Audit hooks  ${SYM.arrow}  .claude/settings.json ${dim('(records to docs/audit/, git-ignored)')}
-`)
-    } else {
-      console.log(`  ${yellow('!')}  .claude/settings.json is not valid JSON; audit hooks not written. Fix the file and re-run with --force.
-`)
-    }
-  }
-
   // Existing project missing documents the current kit expects: point at the single upgrade entry point.
   // Keep this list in step with the registry in kit/phase-upgrade.md. File-existence checks only, except the constitution's `## Verification Commands` heading.
   // Assumes the kit sits directly under the project root (default ./kit); a deeper custom target yields no hint.
