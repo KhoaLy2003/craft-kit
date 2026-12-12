@@ -11,7 +11,7 @@ Universal rules: `kit/orchestrator-conventions.md`.
 ## Limitations (read before running)
 
 - **The tag alone records nothing.** The recorder runs from Claude Code hooks in `.claude/settings.json`. Those are written by the installer: re-run the install with `--force` (see How to start) if the file has no `audit/record.js` hooks.
-- **Claude Code by default; Codex with `--codex`.** The installer writes `.claude/settings.json` hooks; re-run the install with `--codex` to also write `.codex/hooks.json` (review it once with `/hooks` in Codex). Other tools ignore the hooks; the tag line is then just noise the user may drop.
+- **Claude Code, and Codex when detected.** The installer writes `.claude/settings.json` hooks, and `.codex/hooks.json` too when a `.codex/` folder or `~/.codex` exists; re-run the install with `--force` (review the Codex hooks once with `/hooks`). Other tools ignore the hooks; the tag line is then just noise the user may drop.
 - **Audit files hold your prompts.** `docs/audit/` is git-ignored; nothing leaves the machine unless you approve an issue draft.
 
 ## How to start

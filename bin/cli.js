@@ -58,7 +58,7 @@ const REVIEW_SKILLS_CMD  = REVIEW_SKILL_NAMES.map(n => `npx skills add ${REVIEW_
 
 const VERSION_FILE  = '.craft-kit-version'
 const MANIFEST_FILE = '.craft-kit-manifest.json'
-const KNOWN_FLAGS   = new Set(['--force', '--skip-setup', '--lite', '--no-hook', '--no-audit', '--codex', '--help', '-h', '--version', '-v'])
+const KNOWN_FLAGS   = new Set(['--force', '--skip-setup', '--lite', '--no-hook', '--no-audit', '--codex', '--no-codex', '--help', '-h', '--version', '-v'])
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -259,7 +259,7 @@ function printLiteQuickStart (rel, wired) {
     ${yellow('"I want to build ..."')}
     ${dim(wired.hook ? 'CLAUDE.md now points the AI at ' + rel + '/START.md automatically.' : 'No workflow block written (--no-hook). Start with: "Start using ' + rel + '/START.md."')}
 
-  ${SYM.dot} ${bold('Conversation audit')}  ${dim(wired.audit ? (wired.codex ? '(Claude Code and Codex)' : '(Claude Code only; --codex adds Codex)') : '')}
+  ${SYM.dot} ${bold('Conversation audit')}  ${dim(wired.audit ? (wired.codex ? '(Claude Code and Codex)' : '(Claude Code only; no Codex detected, --codex adds it)') : '')}
     ${wired.audit ? 'Recorded to ' + yellow('docs/audit/<date>-<session>.md') + ' (git-ignored).' : dim('Off (--no-audit).')}
 
   ${SYM.dot} ${bold('UI project?')}  ${dim('optional')}
@@ -288,8 +288,10 @@ function usage () {
     --no-hook       With --lite: do not write the workflow block into CLAUDE.md / AGENTS.md
                     (the AI is then not asked for audit tags either)
     --no-audit      Do not wire the audit hooks or the .gitignore entry (both kits)
-    --codex         Also wire the audit hooks for Codex in .codex/hooks.json (both kits;
-                    review them once with /hooks in Codex; needs a git repository)
+    --codex         Wire the audit hooks for Codex in .codex/hooks.json even if Codex is not
+                    detected. Done automatically when the project has a .codex/ folder or
+                    Codex is installed (~/.codex); review the hooks once with /hooks in Codex
+    --no-codex      Never write .codex/hooks.json
     --version       Print version and exit
     --help          Show this message
 
@@ -371,7 +373,8 @@ async function main () {
   const isLite    = args.includes('--lite')
   const noHook    = args.includes('--no-hook')
   const noAudit   = args.includes('--no-audit')
-  const withCodex = args.includes('--codex') && !noAudit
+  // Codex hooks: forced by --codex, otherwise written when Codex is detected; --no-codex and --no-audit win.
+  const wantCodex = root => !noAudit && !args.includes('--no-codex') && (args.includes('--codex') || lite.codexDetected(root))
   if (noHook && !isLite) {
     console.error(`\n  ${SYM.cross}  --no-hook only applies with --lite`)
     console.error(usage())
@@ -510,7 +513,7 @@ ${versionLine}
       } else {
         console.log(`  ${yellow('!')}  .claude/settings.json is not valid JSON; audit hooks not written, and the AI is not asked for audit tags. Fix the file and re-run with --lite --force.\n`)
       }
-      if (withCodex && wireCodex(projectRoot, relFromRoot)) { wired.codex = true; wired.audit = true }
+      if (wantCodex(projectRoot) && wireCodex(projectRoot, relFromRoot)) { wired.codex = true; wired.audit = true }
     }
     if (!noHook) {
       const written = lite.writeWorkflowBlock(projectRoot, lite.posix(relFromRoot), wired.audit)
@@ -535,7 +538,7 @@ ${versionLine}
       console.log(`  ${yellow('!')}  .claude/settings.json is not valid JSON; audit hooks not written. Fix the file and re-run with --force.
 `)
     }
-    if (withCodex) wireCodex(projectRoot, path.relative(projectRoot, target))
+    if (wantCodex(projectRoot)) wireCodex(projectRoot, path.relative(projectRoot, target))
   }
 
   // Existing project missing documents the current kit expects: point at the single upgrade entry point.

@@ -577,6 +577,9 @@ describe('one project, one kit', () => {
 
 // ─── Codex wiring (lite) ──────────────────────────────────────────────────────
 
+// Codex is auto-detected from ~/.codex: keep the machine running the tests out of it.
+process.env.CODEX_HOME = join(tmpdir(), 'craft-kit-no-codex-home')
+
 describe('lite --codex', () => {
   test('writes .codex/hooks.json for kit-lite/audit/record.js and the quick start names Codex', () => {
     const dir = tempDir()
@@ -592,6 +595,6 @@ describe('lite --codex', () => {
     const dir = tempDir()
     const r = spawnSync('node', [CLI, '--lite', '--skip-setup'], { cwd: dir, input: '', encoding: 'utf8', timeout: 15_000 })
     assert.equal(existsSync(join(dir, '.codex')), false)
-    assert.match(r.stdout, /--codex adds Codex/)
+    assert.match(r.stdout, /no Codex detected, --codex adds it/)
   })
 })

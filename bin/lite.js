@@ -134,6 +134,14 @@ function wireCodexHooks (projectRoot, rel) {
   return 'ok'
 }
 
+// Codex is in use when the project already has a .codex/ folder or Codex is installed on this machine
+// ($CODEX_HOME, else ~/.codex). AGENTS.md alone is not a sign: many other tools read it.
+function codexDetected (projectRoot) {
+  const isDir = p => { try { return fs.statSync(p).isDirectory() } catch { return false } }
+  const home = process.env.CODEX_HOME || path.join(require('os').homedir(), '.codex')
+  return isDir(path.join(projectRoot, '.codex')) || isDir(home)
+}
+
 function ensureGitignore (projectRoot) {
   const file = path.join(projectRoot, '.gitignore')
   const entry = 'docs/audit/'
@@ -185,4 +193,4 @@ function findOtherKit (projectRoot, target, wanted) {
   return found.find(x => x.kind !== wanted) || null
 }
 
-module.exports = { workflowBlock, writeWorkflowBlock, wireAuditHooks, wireCodexHooks, ensureGitignore, hasFullKitBlock, findOtherKit, posix }
+module.exports = { workflowBlock, writeWorkflowBlock, wireAuditHooks, wireCodexHooks, codexDetected, ensureGitignore, hasFullKitBlock, findOtherKit, posix }

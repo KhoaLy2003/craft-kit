@@ -20,6 +20,9 @@ const { validTag } = createRequire(import.meta.url)(RECORDER)
 
 process.setMaxListeners(100)
 
+// Codex is auto-detected from ~/.codex: point CODEX_HOME at a folder that does not exist so the machine running the tests never changes the outcome.
+process.env.CODEX_HOME = join(tmpdir(), 'craft-kit-no-codex-home')
+
 function tempDir () {
   const dir = mkdtempSync(join(tmpdir(), 'audit-test-'))
   process.on('exit', () => { try { rmSync(dir, { recursive: true, force: true }) } catch {} })
@@ -238,7 +241,7 @@ describe('--codex wires .codex/hooks.json (full kit)', () => {
   const read = dir => JSON.parse(readFileSync(codexPath(dir), 'utf8'))
   const ours = groups => groups.flatMap(g => g.hooks).filter(h => String(h.command).includes('audit/record.js'))
 
-  test('not written without the flag', () => {
+  test('not written when Codex is not detected and no flag is given', () => {
     const dir = tempDir()
     assert.equal(install(dir).status, 0)
     assert.equal(existsSync(codexPath(dir)), false)
@@ -275,6 +278,25 @@ describe('--codex wires .codex/hooks.json (full kit)', () => {
     assert.equal(r.status, 0)
     assert.equal(readFileSync(codexPath(bad), 'utf8'), '{ nope')
     assert.match(r.stdout, /not valid JSON/)
+  })
+
+  test('written without a flag when the project has a .codex folder, unless --no-codex', () => {
+    const dir = tempDir()
+    mkdirSync(join(dir, '.codex'))
+    assert.equal(install(dir).status, 0)
+    assert.equal(ours(read(dir).hooks.Stop).length, 1)
+    const off = tempDir()
+    mkdirSync(join(off, '.codex'))
+    assert.equal(install(off, ['--no-codex']).status, 0)
+    assert.equal(existsSync(codexPath(off)), false)
+  })
+
+  test('written without a flag when Codex is installed on the machine (CODEX_HOME)', () => {
+    const dir = tempDir()
+    const home = tempDir()
+    const r = spawnSync('node', [CLI, '--skip-setup'], { cwd: dir, input: '', encoding: 'utf8', timeout: 20_000, env: { ...process.env, CODEX_HOME: home } })
+    assert.equal(r.status, 0, r.stderr)
+    assert.equal(ours(read(dir).hooks.UserPromptSubmit).length, 1)
   })
 
   test('--no-audit wins over --codex', () => {
