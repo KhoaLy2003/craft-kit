@@ -7,11 +7,19 @@ Each entry notes what changed, which file(s), and what round or discussion promp
 <!-- insert new changelog below this comment -->
 ## [Unreleased]
 
+---
+
+## [0.0.66] - 2026-12-12
+
+**Summary:** The conversation audit now also records Codex sessions
+
 **Summary:** Audit also records Codex sessions (auto-detected; `--codex` forces, `--no-codex` skips) and no longer depends on Claude-only environment · audit for Codex
 
 - **`kit/audit/record.js`**, **`kit-lite/audit/record.js`** — project root comes from `CLAUDE_PROJECT_DIR`, else the payload `cwd` walked up to `.git` / `docs/audit`; lock wait cut to ~0.3s (Codex gives `SessionEnd` 1s).
 - **`bin/cli.js`**, **`bin/lite.js`** — `.codex/hooks.json` is written when `.codex/` or `~/.codex` exists (or with `--codex`; `--no-codex` skips) (one string command valid in sh and PowerShell, checked on Windows); review once with `/hooks`; `--no-audit` wins.
 - **`kit-lite/step-1-setup.md`**, **`kit/phase-audit-backfill.md`** — Codex notes; the audit is no longer "Claude Code only".
+
+---
 
 ---
 
