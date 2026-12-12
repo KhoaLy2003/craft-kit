@@ -574,3 +574,27 @@ describe('one project, one kit', () => {
     assert.ok(readFileSync(join(dir, 'CLAUDE.md'), 'utf8').startsWith(own))
   })
 })
+
+// ─── Codex wiring (lite) ──────────────────────────────────────────────────────
+
+// Codex is auto-detected from ~/.codex: keep the machine running the tests out of it.
+process.env.CODEX_HOME = join(tmpdir(), 'craft-kit-no-codex-home')
+
+describe('lite --codex', () => {
+  test('writes .codex/hooks.json for kit-lite/audit/record.js and the quick start names Codex', () => {
+    const dir = tempDir()
+    const r = spawnSync('node', [CLI, '--lite', '--skip-setup', '--codex'], { cwd: dir, input: '', encoding: 'utf8', timeout: 15_000 })
+    assert.equal(r.status, 0, r.stderr)
+    const hooks = JSON.parse(readFileSync(join(dir, '.codex', 'hooks.json'), 'utf8')).hooks
+    assert.equal(hooks.Stop[0].hooks[0].command, 'node "$(git rev-parse --show-toplevel)/kit-lite/audit/record.js" stop')
+    assert.equal(hooks.SessionEnd[0].hooks[0].timeout, 3)
+    assert.match(r.stdout, /Claude Code and Codex/)
+  })
+
+  test('without the flag no Codex file is written and the quick start says so', () => {
+    const dir = tempDir()
+    const r = spawnSync('node', [CLI, '--lite', '--skip-setup'], { cwd: dir, input: '', encoding: 'utf8', timeout: 15_000 })
+    assert.equal(existsSync(join(dir, '.codex')), false)
+    assert.match(r.stdout, /no Codex detected, --codex adds it/)
+  })
+})

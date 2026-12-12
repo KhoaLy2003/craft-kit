@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// craft-kit lite: conversation audit recorder (Claude Code hook).
+// craft-kit lite: conversation audit recorder (agent hook: Claude Code, Codex, or any agent that pipes the same JSON).
 //
 //   node record.js prompt   UserPromptSubmit: append the user's prompt, quoted
 //   node record.js stop     Stop:             append the assistant's final reply, quoted
@@ -68,8 +68,20 @@ function lastAssistantText (transcriptPath) {
   return ''
 }
 
+// Project root, agent-neutral: an explicit CLAUDE_PROJECT_DIR wins (Claude Code sets it); otherwise start at
+// the hook payload's cwd (Codex and other agents send it) and walk up to the nearest folder that holds a
+// .git or docs/audit, so a session opened in a subfolder still records at the project root. No marker: use the start folder.
+function projectRoot (cwd) {
+  if (process.env.CLAUDE_PROJECT_DIR) return process.env.CLAUDE_PROJECT_DIR
+  const start = path.resolve(typeof cwd === 'string' && cwd ? cwd : process.cwd())
+  for (let dir = start; ; dir = path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, '.git')) || fs.existsSync(path.join(dir, 'docs', 'audit'))) return dir
+    if (path.dirname(dir) === dir) return start
+  }
+}
+
 function auditFile (payload) {
-  const root = process.env.CLAUDE_PROJECT_DIR || payload.cwd || process.cwd()
+  const root = projectRoot(payload.cwd)
   const sid = String(payload.session_id || 'unknown').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 8) || 'unknown'
   const dir = path.join(root, 'docs', 'audit')
   fs.mkdirSync(dir, { recursive: true })
@@ -89,11 +101,11 @@ function userTurns (doc) {
 }
 
 // Serialise the read-count-append cycle so two hooks firing together cannot reuse a turn number
-// or both pass the one-assistant-record-per-turn check. Gives up after ~1s and proceeds unlocked.
+// or both pass the one-assistant-record-per-turn check. Gives up after ~0.3s (Codex allows SessionEnd hooks only 1s) and proceeds unlocked.
 function withLock (file, fn) {
   const lock = file + '.lock'
   let held = false
-  for (let i = 0; i < 40 && !held; i++) {
+  for (let i = 0; i < 12 && !held; i++) {
     try { fs.closeSync(fs.openSync(lock, 'wx')); held = true } catch {
       try { if (Date.now() - fs.statSync(lock).mtimeMs > 5000) fs.unlinkSync(lock) } catch { /* raced */ }
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25)
@@ -141,8 +153,7 @@ function write (mode, payload, file, sid, root) {
 // note it in docs/audit/.errors.log (best effort) so a silently missing audit can be diagnosed.
 function logError (err) {
   try {
-    const root = process.env.CLAUDE_PROJECT_DIR || process.cwd()
-    const dir = path.join(root, 'docs', 'audit')
+    const dir = path.join(projectRoot(), 'docs', 'audit')
     fs.mkdirSync(dir, { recursive: true })
     fs.appendFileSync(path.join(dir, '.errors.log'), `${dateOf(new Date())} ${timeOf(new Date())} ${process.argv[2] || ''} ${err && err.stack ? err.stack : err}\n`, 'utf8')
   } catch { /* nothing left to try */ }
