@@ -7,6 +7,12 @@ Each entry notes what changed, which file(s), and what round or discussion promp
 <!-- insert new changelog below this comment -->
 ## [Unreleased]
 
+**Summary:** Audit also records Codex sessions (opt-in `--codex`) and no longer depends on Claude-only environment · audit for Codex
+
+- **`kit/audit/record.js`**, **`kit-lite/audit/record.js`** — project root comes from `CLAUDE_PROJECT_DIR`, else the payload `cwd` walked up to `.git` / `docs/audit`; lock wait cut to ~0.3s (Codex gives `SessionEnd` 1s).
+- **`bin/cli.js`**, **`bin/lite.js`** — `--codex` writes `.codex/hooks.json` (one string command valid in sh and PowerShell, checked on Windows); review once with `/hooks`; `--no-audit` wins.
+- **`kit-lite/step-1-setup.md`**, **`kit/phase-audit-backfill.md`** — Codex notes; the audit is no longer "Claude Code only".
+
 ---
 
 ## [0.0.65] - 2026-12-06

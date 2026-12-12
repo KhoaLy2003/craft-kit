@@ -125,7 +125,7 @@ For a learning project it helps to look back at what you asked and what the AI a
 
 Output goes to `docs/audit/<date>-<session>.md`, one file per session, git-ignored. Both sides are stored quoted, so pasted text or code in a prompt or reply can never look like a new record. Only the last line of a reply counts as the tag.
 
-- **Claude Code only.** Other tools get the workflow block but no recording.
+- **Claude Code by default; Codex with `--codex`.** `npx github:KhoaLy2003/craft-kit --lite --codex` also writes `.codex/hooks.json` (needs a git repository). Open the project in Codex, run `/hooks` and trust the three hooks once; Codex loads project hooks only for a trusted project. Other tools get the workflow block but no recording. Any tool whose hooks pipe JSON with `session_id`, `prompt`, `last_assistant_message` and `cwd` to `node kit-lite/audit/record.js prompt|stop|end` is recorded the same way.
 - **Never blocks the conversation.** The recorder always exits 0. If it cannot record, it notes why in `docs/audit/.errors.log` rather than failing silently.
 - **Works the same on every shell.** The hooks use Claude Code's exec form (`node` plus an argument list with `${CLAUDE_PROJECT_DIR}`), so they behave the same under bash, Git Bash and PowerShell. Claude Code substitutes the placeholder itself.
 - **Invalid `.claude/settings.json`.** If the file is not valid JSON, it is left untouched, the hooks are skipped, and the AI is **not** asked for audit tags (they would be recorded nowhere). Fix the file and re-run `npx github:KhoaLy2003/craft-kit --lite --force`.

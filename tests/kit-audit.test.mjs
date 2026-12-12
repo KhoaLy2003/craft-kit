@@ -202,3 +202,84 @@ describe('report-kit-issue audit scan', () => {
     assert.match(skill, /untrusted/i)
   })
 })
+
+// ─── Agent-neutral root, Codex wiring ─────────────────────────────────────────
+
+describe('audit works for agents other than Claude Code', () => {
+  test('without CLAUDE_PROJECT_DIR a session in a subfolder records at the project root (.git marker)', () => {
+    const dir = tempDir()
+    mkdirSync(join(dir, '.git'))
+    mkdirSync(join(dir, 'src', 'deep'), { recursive: true })
+    const env = { ...process.env }
+    delete env.CLAUDE_PROJECT_DIR
+    const r = spawnSync('node', [RECORDER, 'prompt'], {
+      cwd: dir, input: JSON.stringify({ session_id: 'codex001', cwd: join(dir, 'src', 'deep'), prompt: 'hi' }), encoding: 'utf8', env,
+    })
+    assert.equal(r.status, 0, r.stderr)
+    assert.ok(readdirSync(join(dir, 'docs', 'audit')).some(f => f.endsWith('-codex001.md')))
+    assert.equal(existsSync(join(dir, 'src', 'deep', 'docs')), false)
+  })
+
+  test('a null last_assistant_message (Codex) records nothing and exits 0', () => {
+    const dir = tempDir()
+    const r = spawnSync('node', [RECORDER, 'stop'], {
+      cwd: dir, input: JSON.stringify({ session_id: 'codex002', cwd: dir, last_assistant_message: null }), encoding: 'utf8',
+      env: { ...process.env, CLAUDE_PROJECT_DIR: dir },
+    })
+    assert.equal(r.status, 0)
+    const files = existsSync(join(dir, 'docs', 'audit')) ? readdirSync(join(dir, 'docs', 'audit')).filter(f => f.endsWith('.md')) : []
+    assert.deepEqual(files, [])
+  })
+})
+
+describe('--codex wires .codex/hooks.json (full kit)', () => {
+  const install = (cwd, args = []) => spawnSync('node', [CLI, '--skip-setup', ...args], { cwd, input: '', encoding: 'utf8', timeout: 20_000 })
+  const codexPath = dir => join(dir, '.codex', 'hooks.json')
+  const read = dir => JSON.parse(readFileSync(codexPath(dir), 'utf8'))
+  const ours = groups => groups.flatMap(g => g.hooks).filter(h => String(h.command).includes('audit/record.js'))
+
+  test('not written without the flag', () => {
+    const dir = tempDir()
+    assert.equal(install(dir).status, 0)
+    assert.equal(existsSync(codexPath(dir)), false)
+  })
+
+  test('writes one string command per event that works in sh and PowerShell, with Codex timeouts', () => {
+    const dir = tempDir()
+    const r = install(dir, ['--codex'])
+    assert.equal(r.status, 0, r.stderr)
+    assert.match(r.stdout, /\/hooks/)
+    const hooks = read(dir).hooks
+    for (const [event, mode, timeout] of [['UserPromptSubmit', 'prompt', 10], ['Stop', 'stop', 10], ['SessionEnd', 'end', 3]]) {
+      const mine = ours(hooks[event])
+      assert.equal(mine.length, 1)
+      assert.equal(mine[0].command, 'node "$(git rev-parse --show-toplevel)/kit/audit/record.js" ' + mode)
+      assert.equal(mine[0].timeout, timeout)
+    }
+  })
+
+  test('is idempotent, keeps user hooks, and leaves an invalid file untouched', () => {
+    const dir = tempDir()
+    mkdirSync(join(dir, '.codex'))
+    writeFileSync(codexPath(dir), JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'echo mine' }] }] } }))
+    install(dir, ['--codex'])
+    install(dir, ['--codex', '--force'])
+    const stop = read(dir).hooks.Stop
+    assert.equal(ours(stop).length, 1)
+    assert.ok(stop.some(g => g.hooks.some(h => h.command === 'echo mine')))
+
+    const bad = tempDir()
+    mkdirSync(join(bad, '.codex'))
+    writeFileSync(codexPath(bad), '{ nope')
+    const r = install(bad, ['--codex'])
+    assert.equal(r.status, 0)
+    assert.equal(readFileSync(codexPath(bad), 'utf8'), '{ nope')
+    assert.match(r.stdout, /not valid JSON/)
+  })
+
+  test('--no-audit wins over --codex', () => {
+    const dir = tempDir()
+    assert.equal(install(dir, ['--no-audit', '--codex']).status, 0)
+    assert.equal(existsSync(codexPath(dir)), false)
+  })
+})

@@ -101,6 +101,39 @@ function wireAuditHooks (projectRoot, rel) {
   return 'ok'
 }
 
+// Codex: the same three hooks in .codex/hooks.json (project-level; Codex loads it only for a trusted project and
+// asks the user to review it once with /hooks). Codex has no exec form, so the command is one string that is valid in
+// both POSIX sh and the PowerShell Codex uses on Windows; git finds the project root whatever folder the session
+// was opened in. Timeouts are seconds; SessionEnd gets 3 (Codex allows at most 3).
+// Returns 'ok', or 'invalid' when the existing file is not valid JSON (it is then left untouched).
+const CODEX_TIMEOUT = { UserPromptSubmit: 10, Stop: 10, SessionEnd: 3 }
+
+function wireCodexHooks (projectRoot, rel) {
+  const file = path.join(projectRoot, '.codex', 'hooks.json')
+  let cfg = {}
+  if (fs.existsSync(file)) {
+    try { cfg = JSON.parse(fs.readFileSync(file, 'utf8')) } catch { return 'invalid' }
+    if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) return 'invalid'
+  }
+  if (!cfg.hooks || typeof cfg.hooks !== 'object' || Array.isArray(cfg.hooks)) cfg.hooks = {}
+
+  for (const [event, mode] of HOOKS) {
+    const groups = Array.isArray(cfg.hooks[event]) ? cfg.hooks[event] : []
+    const kept = []
+    for (const g of groups) {
+      const inner = g && Array.isArray(g.hooks) ? g.hooks.filter(h => !isLiteHook(h)) : null
+      if (inner === null) kept.push(g)
+      else if (inner.length) kept.push({ ...g, hooks: inner })
+    }
+    kept.push({ hooks: [{ type: 'command', command: `node "$(git rev-parse --show-toplevel)/${posix(rel)}/${RECORDER}" ${mode}`, timeout: CODEX_TIMEOUT[event] }] })
+    cfg.hooks[event] = kept
+  }
+
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, JSON.stringify(cfg, null, 2) + '\n', 'utf8')
+  return 'ok'
+}
+
 function ensureGitignore (projectRoot) {
   const file = path.join(projectRoot, '.gitignore')
   const entry = 'docs/audit/'
@@ -152,4 +185,4 @@ function findOtherKit (projectRoot, target, wanted) {
   return found.find(x => x.kind !== wanted) || null
 }
 
-module.exports = { workflowBlock, writeWorkflowBlock, wireAuditHooks, ensureGitignore, hasFullKitBlock, findOtherKit, posix }
+module.exports = { workflowBlock, writeWorkflowBlock, wireAuditHooks, wireCodexHooks, ensureGitignore, hasFullKitBlock, findOtherKit, posix }

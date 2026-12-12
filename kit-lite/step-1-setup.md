@@ -14,7 +14,7 @@ Skip this section if `kit-lite/audit/` does not exist or the user installed with
 2. **Recorder smoke test.** Run it with the Bash tool (on Windows, Git Bash). Use this exact form and do not wrap it in `cmd /c`:
    `printf '%s' '{"session_id":"smoke000","prompt":"smoke test"}' | node kit-lite/audit/record.js prompt`
    Then check that `docs/audit/` holds a file ending in `-smoke000.md` that contains `## Turn 1`, and delete that file. If it is missing, read `docs/audit/.errors.log`, fix the cause and run the test again. Do not ask the first question until it passes.
-3. **Live hooks.** If prompts in this session still write nothing to `docs/audit/`, the hooks are not loaded yet: ask the user to approve them in `/hooks` or to start a new session.
+3. **Live hooks.** If prompts in this session still write nothing to `docs/audit/`, the hooks are not loaded yet: ask the user to approve them in `/hooks` or to start a new session. In Codex the hooks live in `.codex/hooks.json` (installed with `--codex`) and load only after the user reviews and trusts them with `/hooks` in a trusted project.
 
 ## Do
 
