@@ -121,3 +121,27 @@ test('bad combinations exit 1', () => {
     assert.equal(r.status, 1, args.join(' '))
   }
 })
+
+test('rows are sorted by repo name and shown as <repo>/<kit folder>, not absolute paths', () => {
+  const s = sandbox()
+  const z = s.repo('zeta'), a = s.repo('alpha'), m = s.repo('mid')
+  for (const d of [z, a]) assert.equal(s.run(['--skip-setup', '--no-audit'], d).status, 0)
+  assert.equal(s.run(['--lite', '--skip-setup', '--no-audit'], m).status, 0)
+  const r = s.run(['--update-all', '--dry-run'], s.base)
+  const rows = r.stdout.split('\n').filter(l => /up to date/.test(l) && /\//.test(l))
+  assert.equal(rows.length, 3)
+  assert.match(rows[0], /alpha\/kit/)
+  assert.match(rows[1], /mid\/kit-lite/)
+  assert.match(rows[2], /zeta\/kit/)
+  assert.ok(!r.stdout.includes(s.base), 'no absolute path when names are unique')
+})
+
+test('two repos with the same name keep a distinguishing path', () => {
+  const s = sandbox()
+  const one = join(s.repo('one'), 'app'), two = join(s.repo('two'), 'app')
+  mkdirSync(one); mkdirSync(two)
+  for (const d of [one, two]) assert.equal(s.run(['--skip-setup', '--no-audit'], d).status, 0)
+  const r = s.run(['--update-all', '--dry-run'], s.base)
+  assert.match(r.stdout, /one[\x5c/]app[\x5c/]kit/)
+  assert.match(r.stdout, /two[\x5c/]app[\x5c/]kit/)
+})

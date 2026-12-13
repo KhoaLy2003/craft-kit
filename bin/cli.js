@@ -357,6 +357,23 @@ async function interactiveSetup () {
 
 // ─── --update-all / --scan ────────────────────────────────────────────────────
 
+// Short labels for a list of installs: `<repo>/<kit folder>`; where two share a label, the full path with ~ for home.
+function installLabels (list) {
+  const short = e => `${path.basename(e.root)}/${e.dir.split(path.sep).join('/')}`
+  const count = new Map()
+  for (const e of list) count.set(short(e), (count.get(short(e)) || 0) + 1)
+  const home = require('os').homedir()
+  const labels = new Map()
+  for (const e of list) {
+    const full = registry.kitPath(e)
+    labels.set(registry.kitPath(e), count.get(short(e)) > 1
+      ? (full.startsWith(home + path.sep) ? '~' + path.sep + path.relative(home, full) : full)
+      : short(e))
+  }
+  return { label: e => labels.get(registry.kitPath(e)), width: Math.max(0, ...[...labels.values()].map(l => l.length)) }
+}
+const byName = (a, b) => path.basename(a.root).localeCompare(path.basename(b.root)) || registry.kitPath(a).localeCompare(registry.kitPath(b))
+
 function runRegistryCommands (args) {
   const updateAll = args.includes('--update-all')
   const dryRun    = args.includes('--dry-run')
@@ -370,9 +387,10 @@ function runRegistryCommands (args) {
   console.log(`\n  ${bold('craft-kit')} v${PKG.version}\n`)
   let scanned = []
   if (scanDir) {
-    const found = scanned = registry.scan(path.resolve(process.cwd(), scanDir))
+    const found = scanned = registry.scan(path.resolve(process.cwd(), scanDir)).sort(byName)
     if (found.length === 0) console.log(`  ${dim('No installs found under ' + scanDir + '.')}\n`)
-    for (const e of found) console.log(`  ${SYM.check}  found  ${e.kind === 'lite' ? 'lite' : 'full'}  ${registry.kitPath(e)}`)
+    const names = installLabels(found)
+    for (const e of found) console.log(`  ${SYM.check}  found  ${e.kind}  ${names.label(e).padEnd(names.width)}`)
     if (found.length && !dryRun) {
       if (registry.register(found)) console.log(`\n  ${dim('Recorded in ' + registry.registryFile())}\n`)
       else console.log(`\n  ${yellow('!')}  Could not write ${registry.registryFile()}.\n`)
@@ -382,6 +400,8 @@ function runRegistryCommands (args) {
 
   const list = registry.load()
   if (dryRun) for (const e of scanned) if (!list.some(x => registry.kitPath(x) === registry.kitPath(e))) list.push(e)
+  list.sort(byName)
+  const names = installLabels(list)
   if (list.length === 0) {
     console.log(`  ${dim('No installs recorded yet. Install or update a repo once, or run --scan <folder> to find them.')}\n`)
     return
@@ -390,7 +410,7 @@ function runRegistryCommands (args) {
   const updated = []
   let failed = 0, current = 0
   for (const e of list) {
-    const where = registry.kitPath(e)
+    const where = names.label(e).padEnd(names.width)
     const have = registry.installedVersion(e)
     if (have === undefined) {
       gone.push(e)
@@ -420,7 +440,7 @@ function runRegistryCommands (args) {
   const full = updated.filter(e => e.kind === 'full')
   if (!dryRun && full.length) {
     console.log(`  ${dim('Only kit files were refreshed. If a project predates this version, open it and say:')}`)
-    for (const e of full) console.log(`    ${dim(e.root + '  →  "Run the project upgrade using ' + e.dir.split(path.sep).join('/') + '/phase-upgrade.md."')}`)
+    for (const e of full) console.log(`    ${dim(names.label(e) + '  →  "Run the project upgrade using ' + e.dir.split(path.sep).join('/') + '/phase-upgrade.md."')}`)
     console.log('')
   }
   if (failed) process.exitCode = 1
