@@ -20,6 +20,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join, dirname, basename, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import './isolate-home.mjs'
 
 // ─── Paths ────────────────────────────────────────────────────────────────────
 

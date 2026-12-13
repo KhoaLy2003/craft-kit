@@ -41,6 +41,7 @@ Every write is idempotent and touches only its own marked block or entries. Your
 | Option | Effect |
 |---|---|
 | `--force` | Update an existing lite install. Files the new version no longer ships are removed; files you added are not |
+| `--update-all` | With `--dry-run` to preview. Update every install recorded on this machine (lite and full) in one go, instead of running `--force` in each repo. `--scan <folder>` records installs made earlier |
 | `--no-hook` | Do not write the workflow block. Start with `Start using kit-lite/START.md.` instead. The AI is then not asked for audit tags either, so each reply is recorded as `Tag: (missing)` |
 | `--no-audit` | Do not write the hooks or the `.gitignore` entry. The workflow block is still written, without the audit instruction |
 | `--skip-setup` | Not needed: the lite install never prompts for skills. For a UI project the installer prints the `design-taste-frontend` install command; it is optional |
@@ -156,7 +157,7 @@ The lite kit ships in the same release as the full kit, with the same version nu
 npx github:KhoaLy2003/craft-kit --lite --force
 ```
 
-A normal install or `--force` never touches `kit-lite/`, and `--lite` never touches `kit/`. Changes to the lite kit are listed in the [Changelog](/changelog).
+To update every repo on this machine at once, use `npx github:KhoaLy2003/craft-kit --update-all` (add `--dry-run` to preview; `--scan <folder>` finds older installs). A normal install or `--force` never touches `kit-lite/`, and `--lite` never touches `kit/`. Changes to the lite kit are listed in the [Changelog](/changelog).
 
 ---
 

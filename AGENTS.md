@@ -19,7 +19,7 @@ This repo is the development and test harness for the kit, not an application:
 
 ### CLI installer (`bin/cli.js`)
 
-`node bin/cli.js [target-dir] [--force] [--skip-setup]` — default target `./kit`; `--help`/`-h` and `--version`/`-v` exit 0; unknown flags exit 1 with usage.
+`node bin/cli.js [target-dir] [--force] [--skip-setup]` — default target `./kit`; `--update-all [--dry-run]` and `--scan <dir>` (step 7) take no target; `--help`/`-h` and `--version`/`-v` exit 0; unknown flags exit 1 with usage.
 
 1. Preflight: a file where a directory is needed fails; a non-empty target without `--force` exits 1.
 2. Copy every `kit/` file except `resource/` (dev-only) and top-level `CHANGELOG.md`. Pure file copy, no network.
@@ -28,6 +28,7 @@ This repo is the development and test harness for the kit, not an application:
 5. `--skip-setup` skips only the setup block (banner, copy, manifest and quick-start still run). Otherwise non-TTY prints skill install instructions; TTY prompts (anything but `n` is yes) to run `npx skills add` for `design-taste-frontend`, `archify` and the four review skills. These are the only network calls (unpinned code from GitHub); failures print the manual command. Superpowers install text for every harness always prints; no harness detection.
 5a. Unless `--no-audit` (or the target sits outside the working directory), the full install also wires the audit hooks (`kit/audit/record.js`) into `.claude/settings.json` and adds `docs/audit/` to `.gitignore`; `report-kit-issue` scans those records using the local ledger `docs/audit/.scanned.json`.
 6. Quick-start uses the relative install path and leads with "Start using `<rel>/START.md`", then lists per-workflow entry files. Separately, an "Existing project detected: missing …" hint (only when `docs/` is the target's parent) names missing docs, including the constitution's `Verification Commands` section.
+7. Every install is recorded (best effort, never fails the install) in the registry with its persisted flags (`--no-audit --no-hook --no-codex --codex`). `--update-all` re-runs this CLI per entry (`<dir> --force --skip-setup [--lite] <flags>`, cwd = the repo), skips current or missing installs (missing ones are pruned except under `--dry-run`) and prints which full-kit repos still need `phase-upgrade.md`. `--scan <dir>` (depth 4, skips `node_modules`/dotfolders) records installs found by their manifest, with no flags known.
 
 ### Kit workflows
 
@@ -109,6 +110,7 @@ CI runs the suite on ubuntu + windows × Node 18 + 22.
 | File | Role |
 |---|---|
 | `bin/cli.js` | Installer |
+| `bin/registry.js` | Install registry `~/.craft-kit/installs.json` (`CRAFT_KIT_HOME` overrides): `register`/`prune`/`scan`/`installedVersion` for `--update-all` and `--scan` |
 | `kit/START.md` | Entry router (read-only); reuses the Detect step of `phase-upgrade.md` |
 | `kit/orchestrator-conventions.md` | Universal rules and gate definitions |
 | `kit/stack-catalog.md` | Architecture-step stack reference |
@@ -146,9 +148,10 @@ Zero deps. `tests/measure-reading-set.mjs` is a dev-only script, not part of `np
 | `tests/render-backlog.test.mjs` | Backlog script, run for real |
 | `tests/view-docs.test.mjs` | Viewer index, mirror and generated pages via `--prepare`; install-over-older-kit path; real VitePress build only with `CRAFT_KIT_VIEWER_BUILD=1` |
 | `tests/docs-site.test.mjs` | Hand-written docs pages: links, skill list, step counts |
+| `tests/update-all.test.mjs` | `--update-all` / `--scan` / registry, run for real in temp dirs. Every test file that spawns the CLI imports `tests/isolate-home.mjs` so installs never write the real `~/.craft-kit` |
 
 - `cli.test.mjs` spawns the real CLI with `spawnSync` and `input: ''` (non-TTY, no prompts, no network) in temp dirs; path assertions there use `[/\\]` because CI runs Windows.
-- `npm test` lists the seven files explicitly in `package.json`; a new `*.test.mjs` must be added there.
+- `npm test` lists the nine files explicitly in `package.json`; a new `*.test.mjs` must be added there.
 - `kit-lite.test.mjs` covers the lite kit: `--lite` install, the `CLAUDE.md` / `.claude/settings.json` / `.gitignore` wiring (idempotent, never clobbers user content), and `kit-lite/audit/record.js` fed sample hook payloads.
 - Keep the `Hard gates:` line above at column 0 and in sync with each step's `Gate:` bullet, or `kit-consistency` fails. `docs-site.test.mjs` hard-codes the 8 / 7 step counts.
 

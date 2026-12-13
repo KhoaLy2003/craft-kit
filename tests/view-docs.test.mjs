@@ -17,6 +17,7 @@ import { join, dirname, relative } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
+import './isolate-home.mjs'
 
 const ROOT    = join(dirname(fileURLToPath(import.meta.url)), '..')
 const CLI     = join(ROOT, 'bin', 'cli.js')

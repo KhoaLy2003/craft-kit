@@ -104,3 +104,5 @@ The lite kit has no migration modules; `kit/phase-upgrade.md` belongs to the ful
 3. Run `npx github:KhoaLy2003/craft-kit --lite --force` (add the folder name if it is not `kit-lite`).
 4. What changes: shipped files in the kit folder are replaced, files the new kit no longer ships are removed, the workflow block in `CLAUDE.md` / `AGENTS.md` and the audit hooks are rewritten. Files you added to the folder, and everything in `docs/`, are left alone.
 5. Check `git diff`, then commit `chore: update craft-kit lite`.
+
+Several projects on this machine: `npx github:KhoaLy2003/craft-kit --update-all` (add `--dry-run` to preview) updates every recorded install, lite and full, in one go; do step 2 in each repo first.
