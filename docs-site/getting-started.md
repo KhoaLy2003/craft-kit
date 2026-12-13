@@ -85,6 +85,16 @@ npx github:KhoaLy2003/craft-kit --force
 
 `--force` overwrites the files the kit ships; it does not touch files you added yourself. When the version changes, the installer prints an upgrade summary (`v0.0.5 › v0.0.6`) and a direct link to the changelog, and removes kit files the new version no longer ships.
 
+**Several projects on one machine?** Each install is remembered in `~/.craft-kit/installs.json`, so one command updates them all (full and lite kits, with the same `--no-audit` / `--no-hook` / `--no-codex` / `--codex` flags each was installed with):
+
+```bash
+npx github:KhoaLy2003/craft-kit --update-all --dry-run   # list what would change, write nothing
+npx github:KhoaLy2003/craft-kit --update-all
+npx github:KhoaLy2003/craft-kit --scan ~/projects --update-all   # also find installs made before this existed
+```
+
+Repos already on the latest version are skipped, and repos whose kit folder is gone are reported and dropped from the list. This refreshes the kit files only: for each full-kit repo it prints, open the project and say "Run the project upgrade using kit/phase-upgrade.md." to bring its `docs/` up to date. It overwrites the kit folder like `--force`, so commit local edits first.
+
 The installer may also offer to set up optional skills and an agent. See [What the installer writes](#what-the-installer-writes) for every path it touches.
 
 ### Step 2 — Gather your idea and documents
