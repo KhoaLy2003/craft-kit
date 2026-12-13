@@ -12,11 +12,19 @@ Each entry notes what changed, which file(s), and what round or discussion promp
 - **`bin/registry.js`** (new), **`bin/cli.js`** — installs are recorded in `~/.craft-kit/installs.json`; `--update-all` re-runs `--force --skip-setup` per repo (both kits), `--scan <dir>` records older installs. **`kit-lite/START.md`** Upgrade notes it; docs-site, README and `AGENTS.md` updated.
 - **`tests/update-all.test.mjs`**, **`tests/isolate-home.mjs`** — new tests; existing suites no longer touch the real home folder.
 
+---
+
+## [0.0.66] - 2026-12-12
+
+**Summary:** The conversation audit now also records Codex sessions
+
 **Summary:** Audit also records Codex sessions (auto-detected; `--codex` forces, `--no-codex` skips) and no longer depends on Claude-only environment · audit for Codex
 
 - **`kit/audit/record.js`**, **`kit-lite/audit/record.js`** — project root comes from `CLAUDE_PROJECT_DIR`, else the payload `cwd` walked up to `.git` / `docs/audit`; lock wait cut to ~0.3s (Codex gives `SessionEnd` 1s).
 - **`bin/cli.js`**, **`bin/lite.js`** — `.codex/hooks.json` is written when `.codex/` or `~/.codex` exists (or with `--codex`; `--no-codex` skips) (one string command valid in sh and PowerShell, checked on Windows); review once with `/hooks`; `--no-audit` wins.
 - **`kit-lite/step-1-setup.md`**, **`kit/phase-audit-backfill.md`** — Codex notes; the audit is no longer "Claude Code only".
+
+---
 
 ---
 
