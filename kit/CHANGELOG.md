@@ -7,10 +7,18 @@ Each entry notes what changed, which file(s), and what round or discussion promp
 <!-- insert new changelog below this comment -->
 ## [Unreleased]
 
+---
+
+## [0.0.67] - 2026-12-13
+
+**Summary:** One command updates every repo that uses the kit
+
 **Summary:** One command updates every repo that has the kit: `--update-all` (with `--dry-run`) and `--scan <dir>` · multi-repo upgrade request
 
 - **`bin/registry.js`** (new), **`bin/cli.js`** — installs are recorded in `~/.craft-kit/installs.json`; `--update-all` re-runs `--force --skip-setup` per repo (both kits), `--scan <dir>` records older installs. **`kit-lite/START.md`** Upgrade notes it; docs-site, README and `AGENTS.md` updated.
 - **`tests/update-all.test.mjs`**, **`tests/isolate-home.mjs`** — new tests; existing suites no longer touch the real home folder.
+
+---
 
 ---
 
