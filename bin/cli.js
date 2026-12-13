@@ -9,6 +9,7 @@ const { spawnSync } = require('child_process')
 
 const PKG = require('../package.json')
 const lite = require('./lite')
+const registry = require('./registry')
 
 // ─── ANSI helpers (stripped automatically when stdout is not a TTY) ───────────
 
@@ -58,7 +59,7 @@ const REVIEW_SKILLS_CMD  = REVIEW_SKILL_NAMES.map(n => `npx skills add ${REVIEW_
 
 const VERSION_FILE  = '.craft-kit-version'
 const MANIFEST_FILE = '.craft-kit-manifest.json'
-const KNOWN_FLAGS   = new Set(['--force', '--skip-setup', '--lite', '--no-hook', '--no-audit', '--codex', '--no-codex', '--help', '-h', '--version', '-v'])
+const KNOWN_FLAGS   = new Set(['--force', '--skip-setup', '--lite', '--no-hook', '--no-audit', '--codex', '--no-codex', '--update-all', '--scan', '--dry-run', '--help', '-h', '--version', '-v'])
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -292,6 +293,11 @@ function usage () {
                     detected. Done automatically when the project has a .codex/ folder or
                     Codex is installed (~/.codex); review the hooks once with /hooks in Codex
     --no-codex      Never write .codex/hooks.json
+    --update-all    Update every install recorded on this machine (all repos, both kits)
+                    with --force --skip-setup; add --dry-run to only list what would change
+    --scan <dir>    Find installs under <dir> (older ones are not recorded yet) and record them;
+                    combine with --update-all to update them right away
+    --dry-run       With --update-all: change nothing, only report
     --version       Print version and exit
     --help          Show this message
 
@@ -300,6 +306,7 @@ function usage () {
     npx github:KhoaLy2003/craft-kit ./my-project/kit     install to a custom path
     npx github:KhoaLy2003/craft-kit --force              update an existing install
     npx github:KhoaLy2003/craft-kit --skip-setup         kit files only, no setup prompt
+    npx github:KhoaLy2003/craft-kit --scan ~/projects --update-all   find and update every repo
 `
 }
 
@@ -348,6 +355,77 @@ async function interactiveSetup () {
   rl.close()
 }
 
+// ─── --update-all / --scan ────────────────────────────────────────────────────
+
+function runRegistryCommands (args) {
+  const updateAll = args.includes('--update-all')
+  const dryRun    = args.includes('--dry-run')
+  const scanAt    = args.indexOf('--scan')
+  const scanDir   = scanAt >= 0 ? args[scanAt + 1] : null
+  if (scanAt >= 0 && (!scanDir || scanDir.startsWith('-'))) die('--scan needs a folder to search, e.g. --scan ~/projects')
+  const extra = args.filter((a, i) => a !== '--update-all' && a !== '--dry-run' && a !== '--scan' && !(scanAt >= 0 && i === scanAt + 1))
+  if (extra.length) die(`${extra.join(' ')} does not combine with ${updateAll ? '--update-all' : '--scan'}. These commands take only --update-all, --scan <dir> and --dry-run.`)
+  if (dryRun && !updateAll) die('--dry-run only applies with --update-all')
+
+  console.log(`\n  ${bold('craft-kit')} v${PKG.version}\n`)
+  let scanned = []
+  if (scanDir) {
+    const found = scanned = registry.scan(path.resolve(process.cwd(), scanDir))
+    if (found.length === 0) console.log(`  ${dim('No installs found under ' + scanDir + '.')}\n`)
+    for (const e of found) console.log(`  ${SYM.check}  found  ${e.kind === 'lite' ? 'lite' : 'full'}  ${registry.kitPath(e)}`)
+    if (found.length && !dryRun) {
+      if (registry.register(found)) console.log(`\n  ${dim('Recorded in ' + registry.registryFile())}\n`)
+      else console.log(`\n  ${yellow('!')}  Could not write ${registry.registryFile()}.\n`)
+    }
+  }
+  if (!updateAll) return
+
+  const list = registry.load()
+  if (dryRun) for (const e of scanned) if (!list.some(x => registry.kitPath(x) === registry.kitPath(e))) list.push(e)
+  if (list.length === 0) {
+    console.log(`  ${dim('No installs recorded yet. Install or update a repo once, or run --scan <folder> to find them.')}\n`)
+    return
+  }
+  const gone = []
+  const updated = []
+  let failed = 0, current = 0
+  for (const e of list) {
+    const where = registry.kitPath(e)
+    const have = registry.installedVersion(e)
+    if (have === undefined) {
+      gone.push(e)
+      console.log(`  ${yellow('!')}  missing      ${where}  ${dim('(no longer a kit install' + (dryRun ? '' : '; removed from the list') + ')')}`)
+    } else if (have === PKG.version) {
+      current++
+      console.log(`  ${dim('=')}  up to date   ${where}  ${dim('v' + have)}`)
+    } else if (dryRun) {
+      updated.push(e)
+      console.log(`  ${SYM.arrow}  would update ${where}  ${dim((have ? 'v' + have : 'unknown version') + ' → v' + PKG.version)}`)
+    } else {
+      const childArgs = [__filename, e.dir, '--force', '--skip-setup', ...(e.kind === 'lite' ? ['--lite'] : []), ...e.flags]
+      const r = spawnSync(process.execPath, childArgs, { cwd: e.root, input: '', encoding: 'utf8' })
+      if (r.status === 0) {
+        updated.push(e)
+        console.log(`  ${SYM.check}  updated      ${where}  ${dim((have ? 'v' + have : 'unknown version') + ' → v' + PKG.version)}`)
+      } else {
+        failed++
+        const why = ((r.stderr || r.stdout || '').trim().split('\n').pop() || 'installer failed').trim()
+        console.log(`  ${SYM.cross}  failed       ${where}  ${dim(why)}`)
+      }
+    }
+  }
+  if (!dryRun && gone.length) registry.prune(gone)
+
+  console.log(`\n  ${bold(dryRun ? 'Dry run' : 'Done')}: ${updated.length} ${dryRun ? 'to update' : 'updated'}, ${current} up to date, ${gone.length} missing${failed ? ', ' + failed + ' failed' : ''}.\n`)
+  const full = updated.filter(e => e.kind === 'full')
+  if (!dryRun && full.length) {
+    console.log(`  ${dim('Only kit files were refreshed. If a project predates this version, open it and say:')}`)
+    for (const e of full) console.log(`    ${dim(e.root + '  →  "Run the project upgrade using ' + e.dir.split(path.sep).join('/') + '/phase-upgrade.md."')}`)
+    console.log('')
+  }
+  if (failed) process.exitCode = 1
+}
+
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 async function main () {
@@ -367,6 +445,8 @@ async function main () {
     console.log(PKG.version)
     return
   }
+
+  if (args.includes('--update-all') || args.includes('--scan') || args.includes('--dry-run')) return runRegistryCommands(args)
 
   const force     = args.includes('--force')
   const skipSetup = args.includes('--skip-setup')
@@ -482,6 +562,10 @@ ${versionLine}
 
   fs.writeFileSync(path.join(target, VERSION_FILE), kitVersion + '\n', 'utf8')
   fs.writeFileSync(path.join(target, MANIFEST_FILE), JSON.stringify(files, null, 2) + '\n', 'utf8')
+  // Remember this install so `--update-all` can refresh it later. Best effort: never fails the install.
+  if (!registry.register([{ root: cwd, dir: rel, kind: isLite ? 'lite' : 'full', flags: args.filter(a => registry.PERSIST_FLAGS.includes(a)) }])) {
+    console.log(`  ${yellow('!')}  Could not record this install in ${registry.registryFile()}; --update-all will not see it. Use --scan later.\n`)
+  }
   if (withSkills) fs.writeFileSync(path.join(target, SKILLS_MANIFEST_FILE), JSON.stringify(skillFiles, null, 2) + '\n', 'utf8')
 
   if (force && prevVersion && prevVersion !== kitVersion) {

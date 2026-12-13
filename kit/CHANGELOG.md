@@ -7,6 +7,11 @@ Each entry notes what changed, which file(s), and what round or discussion promp
 <!-- insert new changelog below this comment -->
 ## [Unreleased]
 
+**Summary:** One command updates every repo that has the kit: `--update-all` (with `--dry-run`) and `--scan <dir>` · multi-repo upgrade request
+
+- **`bin/registry.js`** (new), **`bin/cli.js`** — installs are recorded in `~/.craft-kit/installs.json`; `--update-all` re-runs `--force --skip-setup` per repo (both kits), `--scan <dir>` records older installs.
+- **`tests/update-all.test.mjs`**, **`tests/isolate-home.mjs`** — new tests; existing suites no longer touch the real home folder.
+
 **Summary:** Audit also records Codex sessions (auto-detected; `--codex` forces, `--no-codex` skips) and no longer depends on Claude-only environment · audit for Codex
 
 - **`kit/audit/record.js`**, **`kit-lite/audit/record.js`** — project root comes from `CLAUDE_PROJECT_DIR`, else the payload `cwd` walked up to `.git` / `docs/audit`; lock wait cut to ~0.3s (Codex gives `SessionEnd` 1s).

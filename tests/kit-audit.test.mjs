@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
+import './isolate-home.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const CLI  = join(ROOT, 'bin', 'cli.js')

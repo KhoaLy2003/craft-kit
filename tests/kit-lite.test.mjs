@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
+import './isolate-home.mjs'
 
 const { workflowBlock } = createRequire(import.meta.url)('../bin/lite.js')
 
