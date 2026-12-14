@@ -9,6 +9,14 @@ Each entry notes what changed, which file(s), and what round or discussion promp
 
 ---
 
+## [0.0.68] - 2026-12-14
+
+**Summary:** Easier-to-find docs and faster CraftKit setup
+
+---
+
+---
+
 ## [0.0.67] - 2026-12-13
 
 **Summary:** One command updates every repo that uses the kit
