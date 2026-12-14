@@ -71,4 +71,15 @@ describe('docs-site pages', () => {
     assert.equal(count('phase-1'), 8, 'docs say Phase 1 has eight steps')
     assert.equal(count('phase-2'), 7, 'docs say Phase 2 has seven steps')
   })
+
+  test('Phase 2 guide tells readers to approve every hard gate', () => {
+    const workflow = read(join(ROOT, 'kit', 'phase-2.md'))
+    const guide = read(join(SITE, 'guides', 'phase-2-build.md'))
+    const gates = [...workflow.matchAll(/^\| (\d+) \| (.+?) \| `hard` \|/gm)]
+    assert.ok(gates.length > 0, 'no hard gates found in Phase 2 workflow')
+    for (const [, number, name] of gates) {
+      const row = guide.split(/\r?\n/).find(line => line.startsWith(`| ${number}. ${name} |`))
+      assert.match(row ?? '', /\(hard gate\)/, `Phase 2 guide must identify Step ${number} (${name}) as a hard gate`)
+    }
+  })
 })

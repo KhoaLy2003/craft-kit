@@ -50,8 +50,8 @@ export const STEPS: Record<string, Summary> = {
     ['Each criterion says what you would actually see when it works.', 'Errors and edge cases are covered, not only the happy path.', 'A wrong assumption here carries into every later step.']),
   'phases/steps/p2-02-plan': step(
     'Splits the work into ordered tasks, assigns a specialist to each, and marks which can run in parallel.',
-    [],
-    '`docs/specs/<feature>/plan.md` (or `docs/specs/plan.md` for scope `all`). You see a summary and can object.'),
+    ['Approve the plan, specialist assignments, and parallel groups before implementation.'],
+    '`docs/specs/<feature>/plan.md` (or `docs/specs/plan.md` for scope `all`).'),
   'phases/steps/p2-03-implement': step(
     'Builds the plan on a new `feature/<slug>` branch, never on `main`, with each task sent to its specialist.',
     [],

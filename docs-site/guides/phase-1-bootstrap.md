@@ -1,6 +1,6 @@
-# Phase 1 — Bootstrap
+# Start a new product with Phase 1
 
-Phase 1 takes you from a rough idea, or from the documents you already have, to a project that is ready to build: planning documents, an approved design and stack, and a scaffolded app that starts but has no features yet. It runs once per project, in eight steps. You approve at five of them.
+Phase 1 turns an idea or existing requirements into approved planning documents and a runnable project scaffold. It runs once per project. The step plan determines which steps apply, and you explicitly approve decisions at each hard gate that runs.
 
 Already have code? Use [Existing Projects](/guides/existing-projects) instead.
 
@@ -9,16 +9,22 @@ Already have code? Use [Existing Projects](/guides/existing-projects) instead.
 ## Before You Start
 
 1. Install the kit and get your AI to read your project folder. See [Getting Started](/getting-started).
-2. Gather what you have: your own documents in any format (requirements, notes, research, tickets, a pasted chat), or just your idea in a few sentences. No template and no mode to set; the optional kickoff form, `docs/phase-1-kickoff.md`, is there only if you prefer prompts. The AI lists every document, tells you what it could not read, and asks about whatever is missing or contradictory.
-3. **If your product has a screen, have a `DESIGN.md` ready** (your design-system file). Step 3 stops until you provide one, so having it ready saves a wait. See [Prepare your design-system file](/getting-started#prepare-your-design-system-file). A product with no screen (an API, a command line tool, a batch job) does not need one.
+2. Bring a short idea or any requirements, notes, research, or tickets you already have. Use the [optional kickoff form](/reference/templates#kickoff-template) if you prefer prompts.
+3. If the product has a visual interface, [prepare `docs/DESIGN.md`](/guides/design-system) for Step 3.
 
-Then send:
+Then send the prompt that matches what you have:
 
-```text
+::: code-group
+
+```text [Existing requirements]
 Start Phase 1 using kit/phase-1-bootstrap.md. My documents are at <paths>.
 ```
 
-or, with only an idea: `Start Phase 1 using kit/phase-1-bootstrap.md. Here is my idea: <a few sentences>.`
+```text [Just an idea]
+Start Phase 1 using kit/phase-1-bootstrap.md. Here is my idea: <a few sentences>.
+```
+
+:::
 
 Before Step 1 the AI also checks which skills are installed and asks you which AI models to use for which kind of work. Answer in a sentence; it writes the result to `docs/MODELS.md`.
 

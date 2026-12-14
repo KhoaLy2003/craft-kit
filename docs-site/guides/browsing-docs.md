@@ -44,7 +44,7 @@ Dotfiles, JSON files (so test accounts and the backlog file itself), and file ty
 
 ---
 
-## After a kit update
+## Refresh the viewer {#after-a-kit-update}
 
 Update the kit as usual (`npx github:KhoaLy2003/craft-kit --force`). The viewer's theme and configuration ship with the kit and are refreshed on the next run; no document migration is needed. A document written by an older kit that has no `Status` header is shown without a badge.
 

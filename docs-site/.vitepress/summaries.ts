@@ -29,14 +29,14 @@ const WORKFLOWS: Record<string, Summary> = {
     prompt: "Start Phase 1 using kit/phase-1-bootstrap.md. My documents are at <paths>.",
     you: [
       'Gather your documents (any format) or just your idea; supply `docs/DESIGN.md` first if the product has a screen.',
-      'Approve at five hard gates: Ideation and step plan (Step 1), Prototype & Design (Step 3), Roadmap (4), Full Screen Design (5) and Architecture (6).',
+      'Approve Ideation and the step plan (Step 1), Prototype & Design (Step 3), Roadmap (4), Full Screen Design when it runs (5), and Architecture (6).',
     ],
     produces: 'The planning documents in `docs/`, a scaffolded app with no features yet, one commit, and the prompt that starts Phase 2.',
   },
   'phases/phase-2': {
     when: 'Phase 1 (or Adopt) is done and you want features built.',
     prompt: 'Run Phase 2 using kit/phase-2.md.',
-    you: ['Approve the spec (Step 1).', 'Walk through the running app and confirm (Step 6).', 'Review and merge the pull request yourself.'],
+    you: ['Approve the spec (Step 1) and the plan (Step 2).', 'Walk through the running product and confirm (Step 6).', 'Review and merge the pull request yourself.'],
     produces: 'Specs and plans in `docs/specs/`, `docs/E2E-TESTS.md`, and code on a `feature/<slug>` branch opened as one pull request. The AI never merges.',
   },
   'phases/bug-fix': {

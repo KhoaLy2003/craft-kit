@@ -1,4 +1,4 @@
-# Onboarding a New Developer
+# Onboard a developer
 
 Use this when a developer is joining the project. The AI reads your README, config and planning documents, drafts a guide for the newcomer, you review it, and it writes one self-contained web page: `docs/ONBOARDING.html`.
 
