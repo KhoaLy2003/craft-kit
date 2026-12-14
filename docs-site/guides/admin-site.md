@@ -1,4 +1,4 @@
-# Building an Admin Site
+# Add an admin site
 
 Use this when your product needs an administrator site: managing users and roles, an audit log, settings, and modules for things like payments or content.
 

@@ -1,14 +1,14 @@
-# Fixing a Bug
+# Fix a bug
 
 Use the bug-fix workflow when something you already shipped is broken. It diagnoses the cause first, then fixes only that cause, then checks the symptom is gone. It does not refactor nearby code or add features.
 
 It needs a runnable app and `docs/constitution.md`. It is experimental: not yet validated in a test round.
 
-Not a bug but a missing feature? Use the [Maintenance workflow](/phases/phase-maintenance).
+For a missing capability, see [Add a feature](/guides/adding-a-feature).
 
 ---
 
-## Starting
+## Describe the bug {#starting}
 
 Describe the problem in one or two sentences: what is wrong, and where.
 

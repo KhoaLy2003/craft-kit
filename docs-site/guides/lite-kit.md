@@ -1,75 +1,32 @@
-# Lite Kit — Small Personal Projects
+# Choose Full or Lite Kit
 
-The full kit is built for products that will be used and maintained: eight planning steps, a seven-step build cycle, and a dozen documents. For a practice project, a weekend tool or a script, that is more paper than code. The **lite kit** is a separate, much smaller workflow for that case: six short steps, each ending at your approval, about five documents.
+Use **Lite Kit** for a practice app, weekend tool, or script with roughly eight features or fewer. Use **Full Kit** for a product you expect to maintain for real users, especially when it has a backend with real data or needs production standards.
 
-It is installed separately and never touches the full kit.
-
-| | Lite kit | Full kit |
-|---|---|---|
-| Use it for | Small personal or practice projects, up to about 8 features | Products with real users, data and standards |
-| Steps | 6 (Setup, Spec, Plan, Build, Verify, Ship) | Phase 1 (8 steps), Phase 2 (7 steps), plus maintenance workflows |
-| Hard gates | Every step | Several per phase |
-| Documents | `docs/BRIEF.md`, `docs/SPEC.md`, `docs/PLAN.md` (temporary), `docs/NOTES.md`, `docs/SHIP-CHECKLIST.md`, `README.md` | The full `docs/` set |
-| Installed into | `kit-lite/` | `kit/` |
-
-If a project grows past lite (several users, a backend with real data, more than about 8 features), switch to the full kit in a new project folder. The lite workflow tells the AI to say so.
-
----
+| | Lite Kit | Full Kit |
+| --- | --- | --- |
+| Workflow | Six steps with approval after each | Phase 1 for setup, Phase 2 for building, plus maintenance workflows |
+| Project documents | Brief, spec, temporary plan, notes, ship checklist, and README | Planning, design, architecture, build, and release documents |
+| Install folder | `kit-lite/` | `kit/` |
 
 ## Install
 
-Run this from the project folder (the project root):
+For Full Kit, follow [Getting Started](/getting-started). For Lite Kit, run this from the project root:
 
 ```bash
 npx github:KhoaLy2003/craft-kit --lite
 ```
 
-The kit lands in `kit-lite/`, directly under the folder you ran it in. A target that is nested deeper, or `.`, is rejected before anything is written, because the wiring files below live in the project root.
+## Start using Lite Kit {#using-it}
 
-Besides copying the kit, the installer writes these into the project:
-
-| Path | What it is |
-|---|---|
-| `CLAUDE.md` (and `AGENTS.md` if it already exists) | A marked `## Workflow (craft-kit-lite)` block. It makes the AI read `kit-lite/START.md` when you say "I want to build ...", so you never have to name the file |
-| `.claude/settings.json` | Three Claude Code hooks that record the conversation (see [Conversation audit](#conversation-audit)) |
-| `.gitignore` | A `docs/audit/` entry, so the recordings stay out of git |
-| `kit-lite/.craft-kit-version`, `kit-lite/.craft-kit-manifest.json` | Installed version and file list, used by `--force` upgrades |
-| `.claude/skills/report-kit-issue/`, `.claude/skills/craft-kit-cleanup/`, `.craft-kit-skills.json` | The kit's own `/report-kit-issue` and `/craft-kit-cleanup` skills, and the list of skill files it wrote (used by `--force`). Written only when the install folder sits directly in the folder you ran the command from |
-
-Every write is idempotent and touches only its own marked block or entries. Your own text in `CLAUDE.md`, other hooks and other settings in `.claude/settings.json`, and existing `.gitignore` lines are kept.
-
-| Option | Effect |
-|---|---|
-| `--force` | Update an existing lite install. Files the new version no longer ships are removed; files you added are not |
-| `--update-all` | With `--dry-run` to preview. Update every install recorded on this machine (lite and full) in one go, instead of running `--force` in each repo. `--scan <folder>` records installs made earlier |
-| `--no-hook` | Do not write the workflow block. Start with `Start using kit-lite/START.md.` instead. The AI is then not asked for audit tags either, so each reply is recorded as `Tag: (missing)` |
-| `--no-audit` | Do not write the hooks or the `.gitignore` entry. The workflow block is still written, without the audit instruction |
-| `--skip-setup` | Not needed: the lite install never prompts for skills. For a UI project the installer prints the `design-taste-frontend` install command; it is optional |
-
-The installer prints no skill prompts and makes no network calls for lite.
-
----
-
-## Using it
-
-Found a problem with the kit itself (a step that is wrong, an installer failure)? Type `/report-kit-issue` in Claude Code. The skill checks the problem is about the kit, redacts your project details, shows you the issue, and files it only after you approve. Problems in your own app do not go there.
-
-Documents grown after many features? Commit your work, then type `/craft-kit-cleanup`. It lists what it would shorten or delete under `docs/`, and changes nothing until you approve. In another AI tool, ask it to read `.claude/skills/craft-kit-cleanup/SKILL.md` and follow it.
-
-Open your AI tool in the project folder and describe what you want:
+Open the project in your AI tool and describe the first thing you want to build:
 
 ```text
 I want to build a habit tracker that runs in the terminal.
 ```
 
-Or, without the workflow block: `Start using kit-lite/START.md.`
+If your AI tool does not load the installed workflow block, or if you used `--no-hook`, send `Start using kit-lite/START.md.` first.
 
-`START.md` checks the project and picks the first match:
-
-1. **Resume.** `docs/NOTES.md` exists and its status is not `complete`. The AI says where it is resuming, reads the brief, spec, plan and notes, and continues from the **Next action** line. Nothing already answered is asked again.
-2. **Change to a finished project.** `docs/NOTES.md` is `complete`. A new feature is added to the brief and goes through Steps 2 to 6 for that feature alone; a bug is reproduced with a failing test, fixed, run, and committed.
-3. **Existing code.** No `docs/NOTES.md` and no brief, but the folder already has source code. The AI runs one Adopt step (`kit-lite/adopt.md`): a subagent surveys the code and confirms the install, run and test commands by running them, the AI asks only what the code cannot tell, and you approve a brief of what exists. The project then counts as finished, so your next feature goes through Steps 2 to 6 and a bug is fixed directly. Large projects (several users, a real backend, about 8 or more features) are sent to the full kit's Adopt.
-4. **New project.** No `docs/NOTES.md` yet: Step 1 starts (or resumes, if a draft brief exists).
+The starter resumes from `docs/NOTES.md` when work is in progress. It can also adopt a small existing codebase, or start a new feature or bug fix in a finished project.
 
 ### The six steps
 
@@ -114,6 +71,10 @@ Resuming after a break needs nothing from you beyond opening a new session in th
 
 ---
 
+## Installation details
+
+See the [CLI reference](/reference/cli) for options, bundled skills, and project files the installer writes. Use `/report-kit-issue` for an issue with CraftKit itself and `/craft-kit-cleanup` to review a proposed cleanup of growing project documentation. Both show their proposed actions for your approval.
+
 ## Conversation audit
 
 For a learning project it helps to look back at what you asked and what the AI answered. With the audit on, Claude Code hooks run a small recorder (`kit-lite/audit/record.js`) at three moments:
@@ -151,15 +112,7 @@ To move a project from lite to full, start a new project folder, or remove the l
 
 ## Updating
 
-The lite kit ships in the same release as the full kit, with the same version number, but is installed and updated independently:
-
-```bash
-npx github:KhoaLy2003/craft-kit --lite --force
-```
-
-To update every repo on this machine at once, use `npx github:KhoaLy2003/craft-kit --update-all` (add `--dry-run` to preview; `--scan <folder>` finds older installs). A normal install or `--force` never touches `kit-lite/`, and `--lite` never touches `kit/`. Changes to the lite kit are listed in the [Changelog](/changelog).
-
----
+Follow [Update CraftKit](/guides/update-kit) and select the Lite Kit command.
 
 ## Not for production work
 

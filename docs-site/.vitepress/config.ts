@@ -63,16 +63,19 @@ const PHASE_2_STEPS = steps('phase-2', [
 ])
 
 const GUIDES: Page[] = [
-  docs('guides/what-to-say',                'guides/what-to-say',                'What to Say to the AI'),
-  docs('guides/lite-kit',                   'guides/lite-kit',                   'Lite Kit (small projects)'),
-  docs('guides/existing-projects',          'guides/existing-projects',          'Existing Projects'),
-  docs('guides/phase-1-bootstrap',          'guides/phase-1-bootstrap',          'Phase 1 — Bootstrap (guide)'),
-  docs('guides/phase-2-build',              'guides/phase-2-build',              'Phase 2 — Build (guide)'),
-  docs('guides/fixing-a-bug',               'guides/fixing-a-bug',               'Fixing a Bug'),
-  docs('guides/admin-site',                 'guides/admin-site',                 'Building an Admin Site'),
-  docs('guides/onboarding-a-developer',     'guides/onboarding-a-developer',     'Onboarding a New Developer'),
-  docs('guides/resuming-a-session',         'guides/resuming-a-session',         'Resuming in a New Session'),
-  docs('guides/browsing-docs',              'guides/browsing-docs',              'Browsing Project Docs'),
+  docs('guides/what-to-say',                'guides/what-to-say',                'Prompt examples'),
+  docs('guides/lite-kit',                   'guides/lite-kit',                   'Choose Full or Lite Kit'),
+  docs('guides/existing-projects',          'guides/existing-projects',          'Use an existing codebase'),
+  docs('guides/phase-1-bootstrap',          'guides/phase-1-bootstrap',          'Start a new product'),
+  docs('guides/phase-2-build',              'guides/phase-2-build',              'Build planned features'),
+  docs('guides/fixing-a-bug',               'guides/fixing-a-bug',               'Fix a bug'),
+  docs('guides/adding-a-feature',           'guides/adding-a-feature',           'Add a feature'),
+  docs('guides/admin-site',                 'guides/admin-site',                 'Add an admin site'),
+  docs('guides/onboarding-a-developer',     'guides/onboarding-a-developer',     'Onboard a developer'),
+  docs('guides/resuming-a-session',         'guides/resuming-a-session',         'Resume a workflow'),
+  docs('guides/browsing-docs',              'guides/browsing-docs',              'Browse project documents'),
+  docs('guides/update-kit',                 'guides/update-kit',                 'Update CraftKit'),
+  docs('guides/design-system',              'guides/design-system',              'Prepare DESIGN.md'),
   kit('guides/session-handover',            'guides/session-handover',           'Session Handover'),
   kit('guides/design-reference',            'guides/design-reference',           'Design Reference'),
   kit('guides/diagrams',                    'guides/diagrams',                   'Diagram Rendering'),
@@ -85,6 +88,7 @@ const GUIDES: Page[] = [
 ]
 
 const REFERENCE_SETUP: Page[] = [
+  docs('reference/cli',             'reference/cli',             'CLI options and install effects'),
   docs('reference/required-skills', 'reference/required-skills', 'Skills & Agents'),
   docs('reference/templates',       'reference/templates',       'Templates'),
   docs('reference/glossary',        'reference/glossary',        'Glossary'),
@@ -155,54 +159,38 @@ const UPGRADE_MODULES = pick(
   'phases/test-accounts-backfill', 'phases/verification-backfill', 'phases/ship-checklist-backfill', 'phases/audit-backfill', 'phases/log-collapse',
 )
 
-// Task-first sidebar, shared by every page.
+const TASKS = pick(
+  'guides/phase-1-bootstrap', 'guides/phase-2-build', 'guides/existing-projects',
+  'guides/fixing-a-bug', 'guides/adding-a-feature', 'guides/resuming-a-session',
+  'guides/onboarding-a-developer', 'guides/update-kit',
+)
+
 const group = (text: string, items: Page[], collapsed = false) =>
   ({ text, collapsed, items: items.map(item) })
 const withChildren = (p: Page, children: Page[]) =>
   ({ ...item(p), collapsed: true, items: children.map(item) })
 
 const SIDEBAR = [
-  group('Start here', pick('getting-started', 'guides/what-to-say', 'start')),
-  group('Small personal projects', pick('guides/lite-kit')),
+  group('Start here', pick('getting-started', 'guides/lite-kit', 'guides/what-to-say')),
+  group('Do a task', TASKS),
+  group('Supporting guides', pick(
+    'guides/design-system', 'guides/admin-site', 'guides/browsing-docs', 'guides/phase-2-feature-scope',
+    'guides/session-handover', 'guides/design-reference', 'guides/design-mcp',
+    'guides/diagrams', 'guides/test-accounts', 'guides/change-control',
+    'guides/admin-checklist', 'guides/conventions-detail',
+  ), true),
+  group('Reference', [...REFERENCE_SETUP, ...REFERENCE_ORCHESTRATOR, ...pick('changelog')], true),
   {
-    text: 'Build a new product',
+    text: 'Workflow files', collapsed: true,
     items: [
-      item(byTo.get('guides/phase-1-bootstrap')!),
+      ...pick('start').map(item),
       withChildren(byTo.get('phases/phase-1')!, PHASE_1_STEPS),
       withChildren(byTo.get('phases/phase-2')!, PHASE_2_STEPS),
-      ...pick('guides/phase-2-build', 'guides/phase-2-feature-scope').map(item),
-    ],
-  },
-  {
-    text: 'Change a shipped product', collapsed: true,
-    items: [
-      ...pick('guides/fixing-a-bug', 'phases/bug-fix', 'phases/phase-maintenance').map(item),
-      ...pick(
-        'guides/change-control',
-        'guides/admin-site',
-        'guides/admin-checklist',
-      ).map(item),
-    ],
-  },
-  {
-    text: 'Existing code', collapsed: true,
-    items: [
-      ...pick('guides/existing-projects', 'phases/adopt').map(item),
+      ...pick('phases/bug-fix', 'phases/phase-maintenance', 'phases/adopt', 'phases/onboarding').map(item),
       withChildren(byTo.get('phases/upgrade')!, UPGRADE_MODULES),
-      ...pick('guides/onboarding-a-developer', 'phases/onboarding').map(item),
     ],
   },
-  group('Sessions, designs, tests', pick(
-    'guides/resuming-a-session', 'guides/browsing-docs', 'guides/session-handover', 'guides/design-reference',
-    'guides/design-mcp', 'guides/diagrams', 'guides/test-accounts', 'guides/conventions-detail',
-  ), true),
-  group('Reference', [...REFERENCE_SETUP, ...REFERENCE_ORCHESTRATOR], true),
 ]
-
-// Pages whose H1 repeats another page's H1 get their nav label as the page title.
-const UNIQUE_TITLES = new Map(
-  [...PHASES, ...GUIDES].filter(p => /\((workflow|guide)\)$/.test(p.text)).map(p => [`${p.to}.md`, p.text]),
-)
 
 export default defineConfig({
   title: 'CraftKit',
@@ -229,6 +217,7 @@ export default defineConfig({
     'docs-site/.vitepress/**',
     'docs-site/node_modules/**',
     'testing/**',
+    'field-reports/**',
     // Everything outside kit/ and docs-site/ is repo plumbing, never a docs page.
     'docs/**',
     'tests/**',
@@ -246,8 +235,6 @@ export default defineConfig({
   rewrites,
 
   transformPageData(pageData) {
-    const title = UNIQUE_TITLES.get(pageData.relativePath)
-    if (title) pageData.title = title
     const summary = SUMMARIES[pageData.relativePath.replace(/\.md$/, '')]
     if (summary) pageData.frontmatter.summary = summary
     // The changelog has one H2 per release; H3 sub-headings would bury the version list.
@@ -289,23 +276,14 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: 'Get Started', link: '/getting-started' },
-      { text: 'What to Say', link: '/guides/what-to-say' },
-      { text: 'Lite Kit', link: '/guides/lite-kit' },
       {
-        text: 'Workflows',
-        items: pick(
-          'start', 'phases/phase-1', 'phases/phase-2', 'phases/bug-fix', 'phases/phase-maintenance',
-          'phases/adopt', 'phases/upgrade', 'phases/onboarding',
-        ).map(item),
+        text: 'Do a task',
+        items: TASKS.map(item),
       },
       {
-        text: 'Guides',
-        items: pick(
-          'guides/existing-projects', 'guides/phase-1-bootstrap', 'guides/phase-2-build',
-          'guides/fixing-a-bug', 'guides/admin-site', 'guides/admin-checklist',
-        ).map(item),
+        text: 'Reference',
+        items: [...REFERENCE_SETUP, ...pick('start', 'reference/orchestrator-conventions')].map(item),
       },
-      { text: 'Reference', link: '/reference/glossary' },
       { text: `Changelog (v${KIT_VERSION})`, link: '/changelog' },
     ],
 
@@ -327,6 +305,11 @@ export default defineConfig({
 
     search: {
       provider: 'local',
+      options: {
+        miniSearch: {
+          searchOptions: { boost: { title: 5, titles: 2, text: 2 } },
+        },
+      },
     },
   },
 })
