@@ -99,7 +99,7 @@ async function offerSkill (yes, { question, display, repo, names, cmd }) {
 
 // ─── Kit files, manifest, stale cleanup ──────────────────────────────────────
 
-// Everything under kit/ except resource/ (dev-only), skills/ (installed into .claude/skills/) and the top-level CHANGELOG.md.
+// Everything under kit/ except resource/ (dev-only), skills/ (installed separately) and the top-level CHANGELOG.md.
 function listKitFiles (dir, base = dir) {
   const files = []
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -132,23 +132,92 @@ function removeStale (target, relFile) {
   return true
 }
 
-// Kit-owned skills: kit/skills/<name>/… is installed into <projectRoot>/.claude/skills/<name>/…
-// Their project-relative paths go in .craft-kit-skills.json so --force can remove them later.
+// Paths in the skills manifest include files and the Claude Code directory links.
 const SKILLS_MANIFEST_FILE = '.craft-kit-skills.json'
-const SKILLS_SRC_DIR       = 'skills'
-const SKILLS_DEST          = '.claude/skills'
+const SKILLS_DEST          = '.agents/skills'
+const CLAUDE_SKILLS_DEST   = '.claude/skills'
 
-function installKitSkills (src, projectRoot) {
-  const skillsDir = path.join(src, SKILLS_SRC_DIR)
-  if (!fs.existsSync(skillsDir)) return []
-  const installed = []
-  for (const file of listKitFiles(skillsDir)) {
-    const dest = path.join(projectRoot, ...SKILLS_DEST.split('/'), ...file.split('/'))
-    fs.mkdirSync(path.dirname(dest), { recursive: true })
-    fs.copyFileSync(path.join(skillsDir, ...file.split('/')), dest)
-    installed.push(`${SKILLS_DEST}/${file}`)
+function skillPath (root, relativePath) {
+  const parts = relativePath.split('/')
+  if (parts.some(part => !part || /[\\:]|[. ]$/.test(part))) return null
+  let dir = root
+  for (const part of parts.slice(0, -1)) {
+    dir = path.join(dir, part)
+    const entry = fs.lstatSync(dir, { throwIfNoEntry: false })
+    if (entry && !entry.isDirectory()) return null
   }
-  return installed
+  return path.join(dir, parts.at(-1))
+}
+
+function isSkillLink (link, dest) {
+  return fs.lstatSync(link, { throwIfNoEntry: false })?.isSymbolicLink() &&
+    path.relative(dest, path.resolve(path.dirname(link), fs.readlinkSync(link))) === ''
+}
+
+function installKitSkills (src, projectRoot, previous) {
+  const skillsDir = path.join(src, 'skills')
+  const files = fs.existsSync(skillsDir) ? listKitFiles(skillsDir) : []
+  const names = [...new Set(files.map(file => file.split('/')[0]))]
+  const installed = new Set(files.map(file => `${SKILLS_DEST}/${file}`))
+  for (const file of files) {
+    const rel = `${SKILLS_DEST}/${file}`
+    const dest = skillPath(projectRoot, rel)
+    if (!dest || fs.lstatSync(dest, { throwIfNoEntry: false })?.isSymbolicLink()) {
+      throw new Error(`Cannot safely write kit skill at ${rel}`)
+    }
+    fs.mkdirSync(path.dirname(dest), { recursive: true })
+    fs.copyFileSync(path.join(skillsDir, file), dest)
+  }
+
+  let removed = 0
+  for (const rel of previous) {
+    if (installed.has(rel)) continue
+    const inClaude = rel.startsWith(CLAUDE_SKILLS_DEST + '/')
+    if (!inClaude && !rel.startsWith(SKILLS_DEST + '/')) continue
+    const abs = skillPath(projectRoot, rel)
+    if (!abs) continue
+    const entry = fs.lstatSync(abs, { throwIfNoEntry: false })
+    if (inClaude && rel.split('/').length === 3) {
+      const name = path.basename(abs)
+      if (!names.includes(name) && isSkillLink(abs, path.join(projectRoot, SKILLS_DEST, name)) && removeStale(projectRoot, rel)) removed++
+    } else if (entry?.isFile() && removeStale(projectRoot, rel)) {
+      removed++
+    }
+  }
+
+  for (const name of names) {
+    const rel = `${CLAUDE_SKILLS_DEST}/${name}`
+    const link = skillPath(projectRoot, rel)
+    const dest = path.join(projectRoot, SKILLS_DEST, name)
+    if (link && !fs.lstatSync(link, { throwIfNoEntry: false })) {
+      fs.mkdirSync(path.dirname(link), { recursive: true })
+      try {
+        const windows = process.platform === 'win32'
+        fs.symlinkSync(windows ? dest : path.relative(path.dirname(link), dest), link, windows ? 'junction' : 'dir')
+      } catch (err) {
+        if (err.code !== 'EEXIST') throw err
+      }
+    }
+    if (link && isSkillLink(link, dest)) {
+      installed.add(rel)
+    } else {
+      // A legacy skill may share its folder with user files. Restore only the kit files
+      // previously tracked there, while leaving unrelated Claude skill folders intact.
+      const legacy = files.filter(file => file.startsWith(name + '/') && previous.includes(`${CLAUDE_SKILLS_DEST}/${file}`))
+      if (link && fs.lstatSync(link, { throwIfNoEntry: false })?.isDirectory()) {
+        for (const file of legacy) {
+          const legacyRel = `${CLAUDE_SKILLS_DEST}/${file}`
+          const legacyDest = skillPath(projectRoot, legacyRel)
+          if (!legacyDest || fs.lstatSync(legacyDest, { throwIfNoEntry: false })) continue
+          fs.mkdirSync(path.dirname(legacyDest), { recursive: true })
+          fs.copyFileSync(path.join(projectRoot, SKILLS_DEST, file), legacyDest, fs.constants.COPYFILE_EXCL)
+          installed.add(legacyRel)
+        }
+      }
+      console.log(`  ${yellow('!')}  Kept existing Claude skill path ${rel}; could not link it to ${SKILLS_DEST}/${name}.`)
+    }
+  }
+  return { files: [...installed].sort(), names, removed }
 }
 
 function readJsonList (dir, name) {
@@ -526,10 +595,8 @@ async function main () {
   }
   const prevVersion  = (readKitFile(target, VERSION_FILE) || '').trim() || null
   const prevManifest = readManifest(target)
-  // Only entries under .claude/skills/ may ever be removed; anything else in the manifest is ignored.
-  const prevSkills   = (readJsonList(target, SKILLS_MANIFEST_FILE) || []).filter(f => f.startsWith(SKILLS_DEST + '/'))
-  // Skills go into .claude/skills/ of the project root, so only install them when the target sits inside the working directory (the project).
-  // A target elsewhere would put .claude/skills into an unrelated parent folder.
+  const prevSkills   = force ? (readJsonList(target, SKILLS_MANIFEST_FILE) || []) : []
+  // Install project skills only when the target sits inside the working directory.
   const withSkills   = projectRoot === cwd
 
   if (existing.length > 0 && !force) {
@@ -552,7 +619,7 @@ ${versionLine}
 
   // Copy
   const files = listKitFiles(src)
-  let skillFiles = []
+  let skills = { files: [], names: [], removed: 0 }
   try {
     for (const file of files) {
       const dest = path.join(target, ...file.split('/'))
@@ -560,33 +627,26 @@ ${versionLine}
       fs.copyFileSync(path.join(src, ...file.split('/')), dest)
     }
     // Skills come from the full kit's kit/skills/ for both kits: the lite kit ships no skills of its own.
-    if (withSkills) skillFiles = installKitSkills(path.join(__dirname, '..', 'kit'), projectRoot)
+    if (withSkills) skills = installKitSkills(path.join(__dirname, '..', 'kit'), projectRoot, prevSkills)
   } catch (err) {
     die(`Copy failed: ${err.message}`)
   }
 
   // Drop kit files that earlier versions installed and this version no longer ships.
-  let removed = 0
+  let removed = skills.removed
   if (force && prevManifest) {
     const current = new Set(files)
     for (const file of prevManifest) {
       if (!current.has(file) && removeStale(target, file)) removed++
     }
   }
-  if (force && withSkills) {
-    const current = new Set(skillFiles)
-    for (const file of prevSkills) {
-      if (!current.has(file) && removeStale(projectRoot, file)) removed++
-    }
-  }
-
   fs.writeFileSync(path.join(target, VERSION_FILE), kitVersion + '\n', 'utf8')
   fs.writeFileSync(path.join(target, MANIFEST_FILE), JSON.stringify(files, null, 2) + '\n', 'utf8')
   // Remember this install so `--update-all` can refresh it later. Best effort: never fails the install.
   if (!registry.register([{ root: cwd, dir: rel, kind: isLite ? 'lite' : 'full', flags: args.filter(a => registry.PERSIST_FLAGS.includes(a)) }])) {
     console.log(`  ${yellow('!')}  Could not record this install in ${registry.registryFile()}; --update-all will not see it. Use --scan later.\n`)
   }
-  if (withSkills) fs.writeFileSync(path.join(target, SKILLS_MANIFEST_FILE), JSON.stringify(skillFiles, null, 2) + '\n', 'utf8')
+  if (withSkills) fs.writeFileSync(path.join(target, SKILLS_MANIFEST_FILE), JSON.stringify(skills.files, null, 2) + '\n', 'utf8')
 
   if (force && prevVersion && prevVersion !== kitVersion) {
     console.log(`  ${SYM.check}  Kit upgraded  ${SYM.arrow}  ${dim('v' + prevVersion)} ${SYM.arrow} ${bold('v' + kitVersion)}  ${dim('(' + rel + '/')}\n`)
@@ -594,9 +654,8 @@ ${versionLine}
   } else {
     console.log(`  ${SYM.check}  Kit installed  ${SYM.arrow}  ${bold(rel + '/')}\n`)
   }
-  if (skillFiles.length > 0) {
-    const names = [...new Set(skillFiles.map(f => f.slice(SKILLS_DEST.length + 1).split('/')[0]))]
-    console.log(`  ${SYM.check}  Kit skills  ${SYM.arrow}  ${dim(SKILLS_DEST + '/')}  ${dim('(' + names.join(', ') + ')')}\n`)
+  if (skills.names.length > 0) {
+    console.log(`  ${SYM.check}  Kit skills  ${SYM.arrow}  ${dim(SKILLS_DEST + '/')}  ${dim('(' + skills.names.join(', ') + ')')}\n`)
   }
   if (removed > 0) {
     console.log(`  ${dim(`Removed ${removed} file${removed > 1 ? 's' : ''} no longer part of the kit.`)}\n`)

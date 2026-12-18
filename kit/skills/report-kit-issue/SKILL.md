@@ -114,7 +114,7 @@ Report the URL that `gh` prints.
 
 A report can hold several kit problems, often from an older kit version. Do not file one issue for all of them, and do not file each one separately without a plan:
 
-1. **Re-check each point against the installed kit.** Read the file the point names in the project's kit folder (`kit/`, `kit-lite/`, or `.claude/skills/`). If the installed text already does what the point asks, drop the point and say so. Name the kit version you checked against.
+1. **Re-check each point against the installed kit.** Read the named file in `kit/`, `kit-lite/`, or `.agents/skills/` (`.claude/skills/` for older installs). If the installed text already does what the point asks, drop the point and say so. Name the kit version you checked against.
 2. **Search for duplicates** for each remaining point (Step 5).
 3. **Group related points** that name the same file or step. One group becomes one issue, and its title makes one claim.
 4. **Show every draft at once**: title, labels and body for each issue, plus the points dropped and why. Ask for one approval round: "Post these N issues? (yes / edit / cancel), or name any to drop."

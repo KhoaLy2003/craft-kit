@@ -14,7 +14,7 @@ For most users, getting started requires nothing beyond an AI assistant. Follow 
 
 Skills are instruction sets for a specific task. The kit uses them when they exist. They live in per-tool locations (a plugin, a skills folder such as `.agents/skills/`), which depends on your platform.
 
-**Installer.** In an interactive terminal the Full Kit installer offers `design-taste-frontend`, `archify`, and the four review skills. In other terminals it prints the install commands. Use `--skip-setup` to bypass that part. Both kits bundle `report-kit-issue` and `craft-kit-cleanup`. See the [CLI reference](/reference/cli#what-the-installer-writes) for install paths. To tidy a growing `docs/` folder, run `/craft-kit-cleanup` or ask an AI tool without slash commands to read `.claude/skills/craft-kit-cleanup/SKILL.md`. The skill lists proposed changes for your approval.
+**Installer.** In an interactive terminal the Full Kit installer offers `design-taste-frontend`, `archify`, and the four review skills. In other terminals it prints the install commands. Use `--skip-setup` to bypass that part. Both kits bundle `report-kit-issue` and `craft-kit-cleanup`. To tidy a growing `docs/` folder, use `/craft-kit-cleanup` in Claude Code, `$craft-kit-cleanup` in Codex, or ask your AI tool to read `.agents/skills/craft-kit-cleanup/SKILL.md`. The skill lists proposed changes for your approval. [Install paths](/reference/cli#what-the-installer-writes)
 
 **Pre-flight.** When Phase 1 starts, the AI checks that the items below are available, using your platform's skill list. It tells you which are missing and which step each affects. The check is defined in `kit/phase-1-bootstrap.md` (*Skills and agents pre-flight*) and repeats for Phase 2.
 
