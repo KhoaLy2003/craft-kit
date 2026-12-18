@@ -7,7 +7,7 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSync, lstatSync, readlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -306,19 +306,20 @@ describe('project wiring', () => {
     assert.doesNotMatch(readFileSync(join(noAudit, 'CLAUDE.md'), 'utf8'), /\[audit\]/)
   })
 
-  test('--lite also installs the kit skills into .claude/skills, next to the lite wiring', () => {
+  test('--lite installs kit skills for Codex and Claude Code', () => {
     const dir = tempDir()
     const r = spawnSync('node', [CLI, '--lite', '--skip-setup'], { cwd: dir, input: '', encoding: 'utf8' })
     assert.equal(r.status, 0, r.stderr)
+    assert.ok(existsSync(join(dir, '.agents', 'skills', 'report-kit-issue', 'SKILL.md')))
     assert.ok(existsSync(join(dir, '.claude', 'skills', 'report-kit-issue', 'SKILL.md')))
     assert.ok(existsSync(join(dir, '.claude', 'settings.json')))
   })
 
-  test('the full kit install with --no-audit writes no wiring: no CLAUDE.md, hooks or .gitignore; only kit skills go into .claude/skills', () => {
+  test('the full kit install with --no-audit writes only skills outside the kit folder', () => {
     const dir = tempDir()
     const r = spawnSync('node', [CLI, '--skip-setup', '--no-audit'], { cwd: dir, input: '', encoding: 'utf8' })
     assert.equal(r.status, 0, r.stderr)
-    assert.deepEqual(readdirSync(dir).sort(), ['.claude', 'kit'])
+    assert.deepEqual(readdirSync(dir).sort(), ['.agents', '.claude', 'kit'])
     assert.deepEqual(readdirSync(join(dir, '.claude')), ['skills'])
   })
 })
@@ -472,7 +473,11 @@ describe('audit recorder in a "type": "module" project', () => {
 describe('one project, one kit', () => {
   const PKG = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
   const full = (cwd, args = []) => spawnSync('node', [CLI, '--skip-setup', ...args], { cwd, input: '', encoding: 'utf8', timeout: 15_000 })
-  const snapshot = dir => Object.fromEntries(walk(dir).map(f => [f, readFileSync(join(dir, f), 'utf8')]))
+  const snapshot = dir => Object.fromEntries(walk(dir).map(file => {
+    const abs = join(dir, file)
+    const value = lstatSync(abs).isSymbolicLink() ? { link: readlinkSync(abs) } : readFileSync(abs, 'utf8')
+    return [file, value]
+  }))
 
   test('a project with the full kit refuses --lite (also with --force) and nothing is written', () => {
     const dir = tempDir()

@@ -7,6 +7,10 @@ Each entry notes what changed, which file(s), and what round or discussion promp
 <!-- insert new changelog below this comment -->
 ## [Unreleased]
 
+**Summary:** Install bundled skills where Codex and Claude Code can discover them.
+
+- `bin/cli.js`, `kit/skills/report-kit-issue/SKILL.md`, and the install docs cover `.agents/skills/` and Claude Code links. `--force` migrates older installs. Prompt: install the two bundled skills in `.agents` like the optional skills.
+
 ---
 
 ## [0.0.68] - 2026-12-14

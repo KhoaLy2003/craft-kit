@@ -15,7 +15,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import {
   mkdtempSync, mkdirSync, writeFileSync, readFileSync,
-  rmSync, existsSync, readdirSync,
+  rmSync, existsSync, readdirSync, lstatSync, realpathSync, symlinkSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname, basename, relative, sep } from 'node:path'
@@ -35,7 +35,7 @@ process.setMaxListeners(100) // one 'exit' cleanup handler per tempDir()
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function run(args = [], { cwd = tmpdir() } = {}) {
+function run(args = [], { cwd = tempDir() } = {}) {
   return spawnSync('node', [CLI, ...args], {
     cwd,
     input: '',        // piped stdin → isTTY === false → non-interactive path
@@ -54,8 +54,9 @@ function tempDir() {
 
 /** Install into a fresh temp location and return the target path. */
 function install(...flags) {
-  const target = join(tempDir(), 'kit')
-  const res = run([target, '--skip-setup', ...flags])
+  const cwd = tempDir()
+  const target = join(cwd, 'kit')
+  const res = run([target, '--skip-setup', ...flags], { cwd })
   assert.equal(res.status, 0, res.stderr)
   return target
 }
@@ -218,7 +219,7 @@ describe('non-empty target', () => {
 
 describe('kit skills', () => {
   const skillSrc = (name) => readFileSync(join(KIT, 'skills', name, 'SKILL.md'), 'utf8')
-  // Install with the project root as cwd, so the skills land in <base>/.claude/skills.
+  // Install from the project root so both agents can discover the skills.
   function installIn() {
     const base = tempDir()
     const target = join(base, 'kit')
@@ -227,20 +228,52 @@ describe('kit skills', () => {
     return { target, project: base }
   }
 
-  test('fresh install copies kit skills into .claude/skills and records them in .craft-kit-skills.json', () => {
+  test('fresh install copies skills into .agents/skills and links Claude Code to the same files', () => {
     const { target, project } = installIn()
-    const dest = join(project, '.claude', 'skills', 'report-kit-issue', 'SKILL.md')
-    assert.ok(existsSync(dest), 'skill copied into .claude/skills')
-    assert.equal(readFileSync(dest, 'utf8'), skillSrc('report-kit-issue'))
+    for (const name of ['craft-kit-cleanup', 'report-kit-issue']) {
+      const dest = join(project, '.agents', 'skills', name)
+      const link = join(project, '.claude', 'skills', name)
+      assert.equal(readFileSync(join(dest, 'SKILL.md'), 'utf8'), skillSrc(name))
+      assert.ok(lstatSync(link).isSymbolicLink())
+      assert.equal(realpathSync(link), realpathSync(dest))
+    }
     const list = JSON.parse(readFileSync(join(target, '.craft-kit-skills.json'), 'utf8'))
     assert.deepEqual(list, [
-      '.claude/skills/craft-kit-cleanup/SKILL.md',
-      '.claude/skills/craft-kit-cleanup/full.md',
-      '.claude/skills/craft-kit-cleanup/lite.md',
-      '.claude/skills/report-kit-issue/SKILL.md',
+      '.agents/skills/craft-kit-cleanup/SKILL.md',
+      '.agents/skills/craft-kit-cleanup/full.md',
+      '.agents/skills/craft-kit-cleanup/lite.md',
+      '.agents/skills/report-kit-issue/SKILL.md',
+      '.claude/skills/craft-kit-cleanup',
+      '.claude/skills/report-kit-issue',
     ])
     // Cleanup moves and deletes documents, so only the user may start it.
     assert.match(skillSrc('craft-kit-cleanup'), /^disable-model-invocation: true$/m)
+  })
+
+  test('--force migrates manifest-owned Claude copies and keeps files the user added', () => {
+    const project = tempDir()
+    const target = join(project, 'kit')
+    mkdirSync(target)
+    const legacyPaths = [
+      '.claude/skills/report-kit-issue/SKILL.md',
+      '.claude/skills/craft-kit-cleanup/SKILL.md',
+    ]
+    for (const file of [...legacyPaths, '.claude/skills/craft-kit-cleanup/custom.md']) {
+      const dest = join(project, file)
+      mkdirSync(dirname(dest), { recursive: true })
+      writeFileSync(dest, file)
+    }
+    writeFileSync(join(target, '.craft-kit-skills.json'), JSON.stringify(legacyPaths))
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const res = run([target, '--skip-setup', '--force'], { cwd: project })
+      assert.equal(res.status, 0, res.stderr)
+      const migrated = join(project, '.claude', 'skills', 'report-kit-issue')
+      assert.ok(lstatSync(migrated).isSymbolicLink())
+      assert.equal(readFileSync(join(migrated, 'SKILL.md'), 'utf8'), skillSrc('report-kit-issue'))
+      const custom = join(project, '.claude', 'skills', 'craft-kit-cleanup', 'custom.md')
+      assert.equal(readFileSync(custom, 'utf8'), '.claude/skills/craft-kit-cleanup/custom.md')
+      assert.equal(readFileSync(join(dirname(custom), 'SKILL.md'), 'utf8'), skillSrc('craft-kit-cleanup'))
+    }
   })
 
   test('skills are not copied into the kit folder and are not in the kit manifest', () => {
@@ -265,6 +298,27 @@ describe('kit skills', () => {
     assert.equal(existsSync(join(project, '.claude', 'skills', 'report-kit-issue', 'SKILL.md')), true, 'current skill kept')
   })
 
+  test('--force removes retired canonical skills and their links without following linked directories', () => {
+    const { target, project } = installIn()
+    const retired = join(project, '.agents', 'skills', 'retired')
+    const link = join(project, '.claude', 'skills', 'retired')
+    const current = join(project, '.agents', 'skills', 'craft-kit-cleanup', 'custom.md')
+    mkdirSync(retired)
+    writeFileSync(join(retired, 'SKILL.md'), 'retired')
+    writeFileSync(current, 'keep')
+    symlinkSync(retired, link, process.platform === 'win32' ? 'junction' : 'dir')
+    const manifest = join(target, '.craft-kit-skills.json')
+    const list = JSON.parse(readFileSync(manifest, 'utf8'))
+    writeFileSync(manifest, JSON.stringify([...list,
+      '.agents/skills/retired/SKILL.md', '.claude/skills/retired', '.claude/skills/craft-kit-cleanup/custom.md',
+    ]))
+    const res = run([target, '--skip-setup', '--force'], { cwd: project })
+    assert.equal(res.status, 0, res.stderr)
+    assert.equal(existsSync(retired), false)
+    assert.equal(lstatSync(link, { throwIfNoEntry: false }), undefined)
+    assert.equal(readFileSync(current, 'utf8'), 'keep')
+  })
+
   test('--force never deletes outside the project root even if the skills manifest says so', () => {
     const { target, project } = installIn()
     const outside = join(project, '..', 'escape-skill.md')
@@ -275,11 +329,14 @@ describe('kit skills', () => {
     assert.equal(existsSync(outside), true)
   })
 
-  test('--force only removes manifest entries under .claude/skills/, never other project files', () => {
+  test('--force only removes manifest entries under skill directories, never other project files', () => {
     const { target, project } = installIn()
     const doc = join(project, 'docs', 'spec.md')
     mkdirSync(dirname(doc), { recursive: true }); writeFileSync(doc, 'keep')
-    writeFileSync(join(target, '.craft-kit-skills.json'), JSON.stringify(['docs/spec.md', '.claude/settings.json']))
+    writeFileSync(join(target, '.craft-kit-skills.json'), JSON.stringify([
+      'docs/spec.md', '.claude/settings.json', '.agents/skills/../../docs/spec.md',
+      '.claude/skills/report-kit-issue/../../../docs/spec.md',
+    ]))
     const res = run([target, '--skip-setup', '--force'], { cwd: project })
     assert.equal(res.status, 0, res.stderr)
     assert.equal(existsSync(doc), true)
@@ -291,6 +348,7 @@ describe('kit skills', () => {
     const res = run([target, '--skip-setup'], { cwd: tempDir() })
     assert.equal(res.status, 0, res.stderr)
     assert.equal(existsSync(join(base, '.claude')), false)
+    assert.equal(existsSync(join(base, '.agents')), false)
     assert.equal(existsSync(join(target, '.craft-kit-skills.json')), false)
   })
 })
